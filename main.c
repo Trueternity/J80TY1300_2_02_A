@@ -161,8 +161,6 @@ uint16 LowVolFlagDelay=0;
 void main(void)
  {
 
-    sint16 Aux = 0;
-
 // Initialize System Control
     InitSysCtrl();
 
