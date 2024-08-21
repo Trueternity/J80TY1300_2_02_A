@@ -140,7 +140,7 @@ sint16 SpeedRef_Temp = 0;
 uint16 POWER_LIM_FLAG = 0;//限功率运行标志
 int16 UDC_Temp = 0;
 uint16 UDC_Low_Protect = 0;
-
+sint16 ValTemp = 0;
 
 /********************************/
 
@@ -330,8 +330,8 @@ interrupt void MainISR(void)
 
     static uint32 dz_speed_cnt = 0;
     GetADC_IsSampVal(&AdcSampVal);                                     //ADC读取电流值
-    AdcSampVal.VdcMeas = (sint16)((((sint32)(AdcSampVal.ADC_270vRead)) * g_k_HV_Smp2PU) >> 10);  //已标幺，,LYF，带偏置
-
+    AdcSampVal.VdcMeas = (sint16)((((sint32)(AdcSampVal.ADC_270vRead)) * g_k_HV_Smp2PU) >> 10);  //已标幺，,电压标幺值标定为IQ14格式
+    ValTemp =  AdcSampVal.VdcMeas;
 
     // 判断是否进行电流零漂处理
     if((TRUE == GlobleFlag.b_InitADCSampValEn)&&

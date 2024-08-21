@@ -60,7 +60,7 @@ extern STATEMACHINE_TEST StateTest;
 extern sint16 ValTemp;
 
 extern uint16 LowVolFlag;
-sint32 k_Q14 = 16384;
+//sint32 k_Q14 = 16384;
 extern uint16 RevArray[1024];
 extern uint16 ReadWriteFlag;
 //static uint16 RecordCnt = 0;
@@ -583,7 +583,7 @@ void StartSensorless(void)
 void FeedforwardACR(ACR_PI_STRUCT *pD, ACR_PI_STRUCT *pQ,sint16 Udc10)
 {
     sint32 m_tempS32          = 0;
-    sint32 k_temps32          = 0;
+//    sint32 k_temps32          = 0;
 
     // 速度标幺 WePU为IQ14格式
 //    m_We_PU = (sint16)(((sint32)Rslvr.speed << 14) / pMTParam->MT_RateSpd);
@@ -595,10 +595,10 @@ void FeedforwardACR(ACR_PI_STRUCT *pD, ACR_PI_STRUCT *pQ,sint16 Udc10)
     m_tempS32 = pD->ACR_PidOut + m_UdFeed;
  //   if(Udc10>17532)//20211213在必控供电测试时注释掉
  //   {
- //       m_tempS32 = (sint32)(((sint64)m_tempS32 << 14) / Udc10);         //增加过压限幅；
+    m_tempS32 = (sint32)(((sint64)m_tempS32 << 14) / Udc10);         //增加过压限幅；魏旭来 20240821重新核对标幺值增加，主要功能为SVPWM函数输入标幺的电压
  //   } 20240425取消魏旭来
 
-    m_tempS32 = (sint32)(((sint64)m_tempS32*k_Q14)>>14);//20240429增加D轴饱和比例
+//    m_tempS32 = (sint32)(((sint64)m_tempS32*k_Q14)>>14);//20240429增加D轴饱和比例，
 
     if(m_tempS32 > pD->ACR_OutMax)
     {
@@ -618,19 +618,19 @@ void FeedforwardACR(ACR_PI_STRUCT *pD, ACR_PI_STRUCT *pQ,sint16 Udc10)
 
     m_tempS32 = pQ->ACR_PidOut + m_UqFeed;
 
-//20240429增加Q轴饱和比例计算
-    k_temps32 = (m_tempS32 < 0 ? (-m_tempS32) : m_tempS32);
+////20240429增加Q轴饱和比例计算
+//    k_temps32 = (m_tempS32 < 0 ? (-m_tempS32) : m_tempS32);
+//
+//    if(k_temps32> (pQ->ACR_OutMax))
+//    {
+//      k_Q14 = (sint32)(((sint64)((pQ->ACR_OutMax)<<14))/k_temps32);
+//    }
+//    else
+//    {
+//      k_Q14 = 16384;
+//    }
 
-    if(k_temps32> (pQ->ACR_OutMax))
-    {
-      k_Q14 = (sint32)(((sint64)((pQ->ACR_OutMax)<<14))/k_temps32);
-    }
-    else
-    {
-      k_Q14 = 16384;
-    }
-
-  //  m_tempS32 = (sint32)(((sint64)m_tempS32 << 14) / Udc10);       //20211213在必空供电测试增加 20240425取消魏旭来
+    m_tempS32 = (sint32)(((sint64)m_tempS32 << 14) / Udc10);       //20211213在必空供电测试增加 20240425取消魏旭来 20240821重新核对标幺值增加，主要功能为SVPWM函数输入标幺的电压
 
     if(m_tempS32 > pQ->ACR_OutMax)
     {
