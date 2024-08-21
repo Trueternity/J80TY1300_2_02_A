@@ -94,7 +94,7 @@ void Init(void)
         {
             motor_flag = 1;
             InitMotorParam(2);     // 使用电机2，3.2kW电机
-            InitDriverParam(1);    //
+//            InitDriverParam(1);    //
             IF_CURRENT = 4;
             g_AcrKp = 36;          //
             g_AcrKi = 900;         //
@@ -117,20 +117,20 @@ void Init(void)
         {
             motor_flag = 1;
             InitMotorParam(3);     // 使用电机3，4kW电机
-            InitDriverParam(2);    //
+//           InitDriverParam(2);    //
             IF_CURRENT = 8;
      //       g_AcrKp = 36;         // IQ5 参数位4kW电机参数
      //       g_AcrKi = 1300;       // IQ5 参数位4kW电机参数
-            g_AcrKp = 36;         // IQ5n  参数位4kW电机参数 25
-            g_AcrKi = 6000;       // IQ5 参数位4kW电机参数  650 5000
+            g_AcrKp = 17;         // IQ5n  参数位4kW电机参数 25
+            g_AcrKi = 6627;       // IQ5 参数位4kW电机参数  650 5000
 
-            g_PllKp = 1500;//20240426对锁相环参数进行分离并且由原1000 10 改为1200 40 1500 40
-            g_PllKi = 50;
+            g_PllKp = 10048;//20240426对锁相环参数进行分离并且由原1000 10 改为1200 40 1500 40
+            g_PllKi = 16;
 
             g_SpeedSlope_close = 9000;
 
-            g_AsrKp_Sensorless = 28;        //IQ19 原28 20211213改为18    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
-            g_AsrKi_Sensorless = 58;        //IQ19 原52 20211213改为30
+            g_AsrKp_Sensorless = 322;        //IQ19 原28 20211213改为18    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
+            g_AsrKi_Sensorless = 517;        //IQ19 原52 20211213改为30
 //            Motor_Number_First = Motor_Number;      //上电后收第一次电机编号
 //            write_e2prom(0xFFF0);
 //            if(Read_eprom_flag==0)
@@ -143,7 +143,7 @@ void Init(void)
         {
             motor_flag = 1;
             InitMotorParam(1);     // 使用电机1，2kW电
-            InitDriverParam(1);    //
+ //           InitDriverParam(1);    //
             IF_CURRENT = 3;
             g_AcrKp = 36;
             g_AcrKi = 1600;

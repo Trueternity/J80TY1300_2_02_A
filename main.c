@@ -193,6 +193,8 @@ void main(void)
     // 100us周期，3us死区， PWMgao有效
     Initpwm(1000,300,TRUE);
     DisablePWM();
+//驱动器参数初始化20240821增加
+    InitDriverParam(1);    //
 
 //    EvaRegs.EVAIMRA.bit.PDPINTA = 1;    //使能功率驱动保护中断
 //    EvaRegs.EVAIFRA.bit.PDPINTA = 1;    //复位功率驱动保护标志位
@@ -244,6 +246,7 @@ void main(void)
 
     //模拟量采集校正；
     Adc_Calibration0();
+
 
    while(1)
    {

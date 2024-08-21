@@ -99,12 +99,12 @@ const MotorPara c_MotorParam3 =
     1,                         // RV_PolePairs:旋转变压器极对数1对
 
     1,                         // MT_ResistRadixPoint: 电阻精度小数点后1位(0 1 2 3:  默认=1)
-    328,                       // MT_StatResist: 电机电阻 328mΩ(默认0.1mΩ)
+    4275,                       // MT_StatResist: 电机电阻 328mΩ(默认0.1mΩ) 2024年瑞驱实测值：0.4275Ω
     1,                         // MT_InductRadixPoint: 电感精度小数点后1位(0 1 2 3:  默认=1)
-    7500,                      // MT_StatInductD： 电机直轴电感0.75mH(默认0.1uH)
-    7500,                      // MT_StatInductQ： 电机交轴电感0.75mH(默认0.1uH)
-    0,                         // MT_Inertia: 电机转动惯量
-    32,                         // MT_Posif: 电机转子磁链: 0.0515Wb (默认 1mWb)  未定
+    8833,                      // MT_StatInductD： (默认0.1uH) 2024年瑞驱实测值：0.8833mH
+    10052,                      // MT_StatInductQ： (默认0.1uH) 2024年瑞驱实测值：1.0052mH
+    0,                         // MT_Inertia: 电机转动惯量  2024年瑞驱实测值：80*10-6Kg*M2
+    55,                         // MT_Posif: (默认 1mWb)  2024年瑞驱实测值：0.0545Wb
     0,                         // MT_InitTheta: 电机初始角度 0(电机初始角度 -32768~32767 对应-180°~180°)
 
     0,                         // MT_CurrKp: 电机电流比例增益
