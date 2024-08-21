@@ -427,7 +427,7 @@ void StartSensorless(void)
         }
         else
         {
-            g_AngleDiff = g_AngleDiff;
+//            g_AngleDiff = g_AngleDiff;
         }
     }
 

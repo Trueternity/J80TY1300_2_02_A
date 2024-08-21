@@ -70,6 +70,7 @@
 #include "CAN.h"
 #include "CanHost.h"
 #include "Flash_API.h"
+//#include "IQmathLib.h"
 
 interrupt void MainISR(void);
 interrupt void Timer1msISR(void);
@@ -1692,7 +1693,7 @@ void Adc_Calibration0(void)
     y1 = (_iq)(zeroA_Sum>>7);
     y2 = (_iq)(zeroB_Sum>>7);
     Adc_k = _IQdiv(1, (y2 - y1));
-    Adc_c = (uint16)(_IQmpy(Adc_k, y1*1365));
+//    Adc_c = (uint16)(_IQmpy(Adc_k, y1*1365));
 
 }
 
@@ -1702,7 +1703,7 @@ uint16 Adc_Calibration(uint16 adc_value)
     static _iq adc_digital0,cal_value = 0;
     static uint16 real_value = 0;
     adc_digital0 = (_iq)adc_value;
-    cal_value = _IQmpy(Adc_k,adc_digital0*1365);
+//    cal_value = _IQmpy(Adc_k,adc_digital0*1365);
     if((cal_value + 1365) <= Adc_c)   //刘伟20240419   防止采样值接近0时，产生的real_value数据翻转
     {
         cal_value = Adc_c-1365;
@@ -1718,7 +1719,7 @@ void send_byte(Uint16 sdata)        //写入E2PROM单个数据
     while(SpiaRegs.SPISTS.bit.BUFFULL_FLAG)
     {
     }
-    SpiaRegs.SPIRXBUF = SpiaRegs.SPIRXBUF;
+//    SpiaRegs.SPIRXBUF = SpiaRegs.SPIRXBUF;
 }
 
 void read_byte(void)             //读取E2PROM单个数据

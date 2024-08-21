@@ -25,8 +25,7 @@
 //***************************************************************************
 #include "Platform_Types.h"
 #include "Math_func.h"
-
-
+#include "IQmath.h"
 //µ÷ÊÔ±äÁ¿
 sint32 Watch32;
 sint16 Watch16;
