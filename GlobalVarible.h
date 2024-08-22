@@ -57,12 +57,14 @@
 #define SMPTIM        (128)  // 电流零点采样次数(次)
 #define ISOFFSET      (2048) // 电流初始采样判断参考值
 
-#define CUTSPEED      (1600)  // 有感切换无感速度点(rpm)
+#define CUTSPEED      (1000)  // 有感切换无感速度点(rpm)
 
 #define CUT_KEEPTIME  (300)  // 有感切换无感速度点保持时间
                              // 具体保持时间计算公式为：
                              // CUT_KEEPTIME * PWM频率/(CURRLOOPCNT*1000) (ms)
 #define LOC_VOLTAGE   (1200)  // 初始定位电压(Q14标幺值)需根据实际电压计算
+
+#define RECORD_LENTH  (1024)
 //******************调试时使能1*******************************//
 //******************正式产品不使能*****************************//
 #define DEBUG_EN       1

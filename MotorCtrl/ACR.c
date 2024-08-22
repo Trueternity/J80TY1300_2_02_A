@@ -497,6 +497,7 @@ void StartSensorless(void)
 #endif
             {
                 s_SwitchDelay++;
+
             }
             else
             {
@@ -510,8 +511,10 @@ void StartSensorless(void)
             //未切换到闭环时，根据电机极对数和给定转速计算所需角度步长
             Angle_Step = ((sint32)AsrPI.Speed_Ramp * pMTParam->MT_PolePairs * 28) >> 8;
             //DQ轴电流给定为设定值
-            AcrPI_D.I_Ref = (sint16)(((sint32)IF_CURRENT * 819200) / pDRVParam->OEM_RateCurrent);
-            AcrPI_Q.I_Ref = 0;
+ //           AcrPI_D.I_Ref = (sint16)(((sint32)IF_CURRENT * 819200) / pDRVParam->OEM_RateCurrent);
+//            AcrPI_Q.I_Ref = 0;
+                       AcrPI_Q.I_Ref = (sint16)(((sint32)IF_CURRENT * 819200) / pDRVParam->OEM_RateCurrent);
+                       AcrPI_D.I_Ref = 0;
         }
         else
         {
@@ -537,19 +540,26 @@ void StartSensorless(void)
 
 
             AcrPI_Q.I_Ref = AsrPI.ASR_PidOut;
-
             AcrPI_D.I_Ref = 0;
         }
         //自动切换程序
-        if(     (Abs(AsrPI.Speed_Ramp - PLL.PllESpeed_M) < 50) &&
-                (IFtoSMO_Switch == 0) &&
-                (s_SwitchDelay >= CUT_KEEPTIME))
+        if ((Abs(AsrPI.Speed_Ramp - PLL.PllESpeed_M) < 50)
+                && (IFtoSMO_Switch == 0) && (s_SwitchDelay >= CUT_KEEPTIME))
         {
             //未切换到闭环且估算电机速度和给定速度之差小于50的情况下，在切换点保持设定时间后，切换计数器开始计数
-            s_SwitchCaseCnt ++;
+            s_SwitchCaseCnt++;
             //保持上述情况稳定运行20ms左右后开始切换闭环
-            if(s_SwitchCaseCnt >= 20 )
+            if (s_SwitchCaseCnt >= 20)
             {
+
+  //**********************************速度环输出赋给初值***************************************//
+                AsrPI.ASR_Err = 0;
+                AsrPI.ASR_IntgErr = (((sint64) (AcrPI_D.I_Ref) << 16)/ AsrPI.ASR_Ki);
+                AsrPI.ASR_Ii = AcrPI_D.I_Ref;
+                AsrPI.ASR_I1 = AcrPI_D.I_Ref;
+                AsrPI.ASR_PidOut = AcrPI_D.I_Ref;
+  //*************************************************************************************//
+
                 //闭环切换标志位置1
                IFtoSMO_Switch = 1;
                //各计数器清零，方便下次切换
