@@ -121,7 +121,7 @@ void Init(void)
             IF_CURRENT = 8;
      //       g_AcrKp = 36;         // IQ5 参数位4kW电机参数
      //       g_AcrKi = 1300;       // IQ5 参数位4kW电机参数
-            g_AcrKp = 17;         // IQ5n  参数位4kW电机参数 25
+            g_AcrKp = 19;         // IQ5n  参数位4kW电机参数 25
             g_AcrKi = 6627;       // IQ5 参数位4kW电机参数  650 5000
 
             g_PllKp = 10048;//20240426对锁相环参数进行分离并且由原1000 10 改为1200 40 1500 40
@@ -332,6 +332,7 @@ void Run()
     {
         Event = e_app_off;
         IFtoSMO_Switch = 0;  // 无感切换标志位 0代表未切换状态
+        FOCtoSMO_Theta_Switch = 0;//六步定位标识位清零
         GlobleFlag.b_RunFOC = 0;
         swtich_run = 1;
     }

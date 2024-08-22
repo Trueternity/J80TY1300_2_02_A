@@ -332,6 +332,9 @@ void StartSensorless(void)
 {
     static sint16 s_SwitchDelay = 0;
     static sint16 s_SwitchCaseCnt = 0;
+    static uint16 m_sector = 0;
+    static boolean LocationFinish = 0;
+    static uint16 m_sector_cnt = 0;
 
     g_ACRCNT ++;    // 电流环计算次数
 
@@ -437,8 +440,9 @@ void StartSensorless(void)
         FeedforwardACR(&AcrPI_D, &AcrPI_Q, ValTemp);
     }
 
-    Us.D =  AcrPI_D.ACR_PidOut;    //将ACR输出给到坐标变化结构体变量
-    Us.Q =  AcrPI_Q.ACR_PidOut;
+
+    Us.D =  (sint32)(((sint64)AcrPI_D.ACR_PidOut << 14) / ValTemp);    //将ACR输出给到坐标变化结构体变量
+    Us.Q =  (sint32)(((sint64)AcrPI_Q.ACR_PidOut << 14) / ValTemp);;
 
     //切换到无感后计算角度补偿
     if(IFtoSMO_Switch != 0)
@@ -483,7 +487,11 @@ void StartSensorless(void)
             else
             {
 #endif
-                CalcRamp16_Seconds(CUTSPEED, g_SpeedSlope_open, &Speed_Ramp, &AsrPI.Speed_Ramp);
+               if(FOCtoSMO_Theta_Switch == 1)
+               {
+                   CalcRamp16_Seconds(CUTSPEED, g_SpeedSlope_open, &Speed_Ramp, &AsrPI.Speed_Ramp);
+               }
+
 #if DEBUG_EN
             }
 #endif
@@ -508,13 +516,68 @@ void StartSensorless(void)
         //判断是否切换到闭环
         if(IFtoSMO_Switch == 0)
         {
-            //未切换到闭环时，根据电机极对数和给定转速计算所需角度步长
-            Angle_Step = ((sint32)AsrPI.Speed_Ramp * pMTParam->MT_PolePairs * 28) >> 8;
+//**************************开环拖动前六步定位******************************//
+            if((FOCtoSMO_Theta_Switch == 0)&&(Protocal_Swich.b_LRloadEn == 0))
+            {
+                Angle_Step = 0;
+                switch(m_sector)
+                {
+                // 扇区1(0,60°)  电角度
+                case 0:
+                    Angle_VF = 16383;//90°
+                    break;
+                // 扇区2(60,120°)
+                case 1:
+                    Angle_VF = 27305;//150°
+                    break;
+                // 扇区3(120,180°)
+                case 2:
+                    Angle_VF = -27305;//210°
+                    break;
+                // 扇区4(180,240°)
+                case 3:
+                    Angle_VF = -16383;//270
+                    break;
+                // 扇区5(240,300°)
+                case 4:
+                    Angle_VF = -5463;//330°
+                    break;
+                // 扇区6(300,360°)
+                case 5:
+                    Angle_VF = 0;
+                    break;
+                default:
+                    break;
+                }
+//********************按照100ms周期控制切换状态**************//
+                m_sector_cnt++;
+                if(m_sector_cnt>99)
+                {
+                    m_sector_cnt = 0;
+                    m_sector++;
+                }
+
+                if(m_sector>5)
+                {
+                    FOCtoSMO_Theta_Switch = 1;
+                    Angle_VF = 0;
+                    m_sector = 0;
+                    m_sector_cnt = 0;
+                }
+            }
+//*********************************************************//
+            else
+            {
+                //未切换到闭环时，根据电机极对数和给定转速计算所需角度步长
+                Angle_Step = ((sint32)AsrPI.Speed_Ramp * pMTParam->MT_PolePairs * 28) >> 8;
+            }
+//            //未切换到闭环时，根据电机极对数和给定转速计算所需角度步长
+//            Angle_Step = ((sint32)AsrPI.Speed_Ramp * pMTParam->MT_PolePairs * 28) >> 8;
             //DQ轴电流给定为设定值
- //           AcrPI_D.I_Ref = (sint16)(((sint32)IF_CURRENT * 819200) / pDRVParam->OEM_RateCurrent);
-//            AcrPI_Q.I_Ref = 0;
-                       AcrPI_Q.I_Ref = (sint16)(((sint32)IF_CURRENT * 819200) / pDRVParam->OEM_RateCurrent);
-                       AcrPI_D.I_Ref = 0;
+            AcrPI_D.I_Ref = (sint16)(((sint32)IF_CURRENT * 819200) / pDRVParam->OEM_RateCurrent);
+            AcrPI_Q.I_Ref = 0;
+//          AcrPI_Q.I_Ref = (sint16)(((sint32)IF_CURRENT * 819200) / pDRVParam->OEM_RateCurrent);
+//          AcrPI_D.I_Ref = 0;
         }
         else
         {
@@ -565,6 +628,9 @@ void StartSensorless(void)
                //各计数器清零，方便下次切换
                s_SwitchDelay = 0;
                s_SwitchCaseCnt = 0;
+
+               m_sector = 0;
+               m_sector_cnt = 0;
             }
         }
         else
@@ -605,7 +671,7 @@ void FeedforwardACR(ACR_PI_STRUCT *pD, ACR_PI_STRUCT *pQ,sint16 Udc10)
     m_tempS32 = pD->ACR_PidOut + m_UdFeed;
  //   if(Udc10>17532)//20211213在必控供电测试时注释掉
  //   {
-    m_tempS32 = (sint32)(((sint64)m_tempS32 << 14) / Udc10);         //增加过压限幅；魏旭来 20240821重新核对标幺值增加，主要功能为SVPWM函数输入标幺的电压
+ //   m_tempS32 = (sint32)(((sint64)m_tempS32 << 14) / Udc10);         //增加过压限幅；魏旭来 20240821重新核对标幺值增加，主要功能为SVPWM函数输入标幺的电压
  //   } 20240425取消魏旭来
 
 //    m_tempS32 = (sint32)(((sint64)m_tempS32*k_Q14)>>14);//20240429增加D轴饱和比例，
@@ -640,7 +706,7 @@ void FeedforwardACR(ACR_PI_STRUCT *pD, ACR_PI_STRUCT *pQ,sint16 Udc10)
 //      k_Q14 = 16384;
 //    }
 
-    m_tempS32 = (sint32)(((sint64)m_tempS32 << 14) / Udc10);       //20211213在必空供电测试增加 20240425取消魏旭来 20240821重新核对标幺值增加，主要功能为SVPWM函数输入标幺的电压
+ //   m_tempS32 = (sint32)(((sint64)m_tempS32 << 14) / Udc10);       //20211213在必空供电测试增加 20240425取消魏旭来 20240821重新核对标幺值增加，主要功能为SVPWM函数输入标幺的电压
 
     if(m_tempS32 > pQ->ACR_OutMax)
     {

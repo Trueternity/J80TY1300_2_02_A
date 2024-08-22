@@ -293,8 +293,10 @@ void SendHost_Data(Tx_Data *Data)
             SendArray[43] =   AcrPI_Q.I_Fdb & 0x00FF;
             SendArray[44] = ((AcrPI_D.I_Fdb)>>8) & 0x00FF;
             SendArray[45] =   AcrPI_D.I_Fdb & 0x00FF;
-            SendArray[46] = ((Us.Q)>>8) & 0x00FF;
-            SendArray[47] =   Us.Q & 0x00FF;
+//            SendArray[46] = ((Us.Q)>>8) & 0x00FF;
+//            SendArray[47] =   Us.Q & 0x00FF;
+            SendArray[46] = ((g_AngleDiff)>>8) & 0x00FF;
+            SendArray[47] =   g_AngleDiff & 0x00FF;
             SendArray[48] = ((Us.D)>>8) & 0x00FF;
             SendArray[49] =   Us.D & 0x00FF;
             SendArray[50] = ((AcrPI_Q.ACR_PidOut)>>8) & 0x00FF;
@@ -303,6 +305,21 @@ void SendHost_Data(Tx_Data *Data)
             SendArray[53] =   AcrPI_D.ACR_PidOut & 0x00FF;
             SendArray[54] = ((g_AngleDiff)>>8) & 0x00FF;
             SendArray[55] =   g_AngleDiff & 0x00FF;
+
+//                        SendArray[42] = ((AcrPI_Q.ACR_IntgErr)>>8) & 0x00FF;
+//                        SendArray[43] =   AcrPI_Q.ACR_IntgErr & 0x00FF;
+//                        SendArray[44] = ((AcrPI_D.ACR_IntgErr)>>8) & 0x00FF;
+//                        SendArray[45] =   AcrPI_D.ACR_IntgErr & 0x00FF;
+//                        SendArray[46] = ((Us.Q)>>8) & 0x00FF;
+//                        SendArray[47] =   Us.Q & 0x00FF;
+//                        SendArray[48] = ((Us.D)>>8) & 0x00FF;
+//                        SendArray[49] =   Us.D & 0x00FF;
+//                        SendArray[50] = ((AcrPI_Q.ACR_Ui)>>8) & 0x00FF;
+//                        SendArray[51] =   AcrPI_Q.ACR_Ui & 0x00FF;
+//                        SendArray[52] = ((AcrPI_D.ACR_Ui)>>8) & 0x00FF;
+//                        SendArray[53] =   AcrPI_D.ACR_Ui & 0x00FF;
+//                        SendArray[54] = ((g_AngleDiff)>>8) & 0x00FF;
+//                        SendArray[55] =   g_AngleDiff & 0x00FF;
         }
 
         SendArray[56] =   Motor_Number;//设备识别号反馈

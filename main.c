@@ -529,33 +529,33 @@ interrupt void Timer100msISR(void)
         ibu0 = (sint16)(((sint32)(ibu0)*154)>>10);
         icu0 = (sint16)(((sint32)(AdcSampVal.IcRead - AdcSampVal.IcMeasOffset)*154)>>10);
        // 进行初始角度定位
-#if DEBUG_EN
-        if(Protocal_Swich.b_LRloadEn == 0)
-        {
-#endif
-           if(V28_cnt==0)
-           {
-               V28_cnt++;
-               GpioDataRegs.GPASET.bit.GPIOA11 = 1;  //使能V28_S
-           }
-           else
-           {
-               s_count ++;
-               if(1 <= s_count)
-               {
-                   EnablePWM();
-                   ThetaLocation(LOC_VOLTAGE);      // 给定参数为定位Ud 定位完将清零
-                   s_count = 0;
-               }
-            }
-#if DEBUG_EN
-        }
-        else
-        {
+//#if DEBUG_EN
+//        if(Protocal_Swich.b_LRloadEn == 0)
+//        {
+//#endif
+//           if(V28_cnt==0)
+//           {
+//               V28_cnt++;
+//               GpioDataRegs.GPASET.bit.GPIOA11 = 1;  //使能V28_S
+//           }
+//           else
+//           {
+//               s_count ++;
+//               if(1 <= s_count)
+//               {
+//                   EnablePWM();
+//                   ThetaLocation(LOC_VOLTAGE);      // 给定参数为定位Ud 定位完将清零
+//                   s_count = 0;
+//               }
+//            }
+//#if DEBUG_EN
+//        }
+//        else
+//        {
             GpioDataRegs.GPASET.bit.GPIOA11 = 1;  //使能V28_S
             GlobleFlag.b_ThetaLocationEn = 0;
-        }
-#endif
+//        }
+//#endif
     }
     ClcTimer100msISR_ACK();
     RS422Work();
@@ -805,6 +805,10 @@ void run_alarm_2(void)  //1ms
                    else
                    {}
                }
+               else if(ProtocalParRev422.SpdSet==10)
+               {
+                   command = 0x08;
+               }
                else
                {
                    command = 0;
@@ -837,23 +841,23 @@ void run_alarm_2(void)  //1ms
          idc_flag_gj = 0;
      }
 
-     if((Idc_up < 3) && (PLL.PllESpeed_M >= 6000))
-     {
-        if(idc_flag_gj001<2000)
-        {
-            idc_flag_gj001++;
-        }
-        else
-        {
-            idc_flag_gj001 = 0;
-            errors2 |= 0x0001;     //母线过流告警
-        }
-
-     }
-     else
-     {
-         idc_flag_gj001 = 0;
-     }
+//     if((Idc_up < 3) && (PLL.PllESpeed_M >= 6000))
+//     {
+//        if(idc_flag_gj001<2000)
+//        {
+//            idc_flag_gj001++;
+//        }
+//        else
+//        {
+//            idc_flag_gj001 = 0;
+//            errors2 |= 0x0001;     //母线过流告警
+//        }
+//
+//     }
+//     else
+//     {
+//         idc_flag_gj001 = 0;
+//     }
 
      //电机温度保护
      if(temp_motor_up>150)
@@ -1584,8 +1588,15 @@ void speed_set(void)
               }
               if((Motor_Number==4)||(Motor_Number==5)||(Motor_Number==6))
               {
-                   SpeedCommond(ProtocalParRev422.SpdSet);//
-                   ACPowerLim = 19800;//
+                  if(ProtocalParRev422.SpdSet==10)
+                  {
+                     SpeedCommond(0);//
+                  }
+                  else
+                  {
+                     SpeedCommond(ProtocalParRev422.SpdSet);//
+                     ACPowerLim = 19800;//
+                  }
               }
               if((Motor_Number==7)||(Motor_Number==8))
               {
