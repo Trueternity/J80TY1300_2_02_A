@@ -48,7 +48,7 @@ void InitSysCtrl(void)
 // Example: InitFlash:
 //---------------------------------------------------------------------------
 // This function initializes the Flash Control registers
-
+//
 //                   CAUTION
 // This function MUST be executed out of RAM. Executing it
 // out of OTP/Flash will yield unpredictable results
@@ -186,8 +186,8 @@ void InitPeripheralClocks(void)
 {
    EALLOW;
 // HISPCP/LOSPCP prescale register settings, normally it will be set to default values
-   SysCtrlRegs.HISPCP.all = 0x0001;
-   SysCtrlRegs.LOSPCP.all = 0x0002;
+   SysCtrlRegs.HISPCP.all = 0x0001;//150M/2=75M
+   SysCtrlRegs.LOSPCP.all = 0x0002;//150M/3=50M
 
 // Peripheral clock enables set for the selected peripherals.
    SysCtrlRegs.PCLKCR.bit.EVAENCLK=1;

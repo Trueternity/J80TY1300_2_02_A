@@ -357,8 +357,10 @@ interrupt void MainISR(void)
         SMO.Smo_F = ProtocalParRev422.SMOF;
         SMO.Smo_G = ProtocalParRev422.SMOG;
         SMO.Smo_Ksw = ProtocalParRev422.SMOKSW;
-        SMO.SmoVol_fc = ProtocalParRev422.Volfc;
+//        SMO.SmoVol_fc = ProtocalParRev422.Volfc;
+        g_AngleDiff = ProtocalParRev422.Volfc;
         IF_CURRENT = ProtocalParRev422.StartIF;
+ //       g_AngleDiff = ProtocalParRev422.StartIF;
 
         Protocal_Swich.b_ParameterSetEn = 0;
     }

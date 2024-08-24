@@ -68,7 +68,7 @@ boolean Initpwm(uint16 PeriodTime , uint16 DeadTime , boolean bActivePolarity)
     EvaRegs.COMCONA.bit.ACTRLD = 0;    //行为寄存器重载条件：下溢中断
 //    EvaRegs.COMCONA.all = 0xA200;      // Init COMCONA Register
 
-    /*计算方法 死区时间=死区定时器周期（8）*预定标因子（32）*高速时钟周期（1/75m）*/
+    /*计算方法 死区时间=死区定时器周期（8）*预定标因子（32）*高速时钟周期（1/75M）*/
     EvaRegs.DBTCONA.bit.DBT = DeadTime/42;      //死区定时器周期     4us/0.427 = 400/42 400对应4us
     EvaRegs.DBTCONA.bit.EDBT1 = 1;              //死区定时器1使能位
     EvaRegs.DBTCONA.bit.EDBT2 = 1;              //死区定时器2使能位

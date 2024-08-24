@@ -61,7 +61,12 @@ extern sint16 ValTemp;
 
 extern uint16 LowVolFlag;
 //sint32 k_Q14 = 16384;
-extern uint16 RevArray[1024];
+extern uint16 RevArray[RECORDLENTH];
+extern uint16 RevArray2[RECORDLENTH];
+extern uint16 RevArray3[RECORDLENTH];
+extern uint16 RevArray4[RECORDLENTH];
+extern uint16 RevArray5[RECORDLENTH];
+extern uint16 RevArray6[RECORDLENTH];
 extern uint16 ReadWriteFlag;
 //static uint16 RecordCnt = 0;
 //static uint16 RecordNum = 0;
@@ -333,7 +338,7 @@ void StartSensorless(void)
     static sint16 s_SwitchDelay = 0;
     static sint16 s_SwitchCaseCnt = 0;
     static uint16 m_sector = 0;
-    static boolean LocationFinish = 0;
+//    static boolean LocationFinish = 0;
     static uint16 m_sector_cnt = 0;
 
     g_ACRCNT ++;    // 电流环计算次数
@@ -385,7 +390,8 @@ void StartSensorless(void)
     //计算结果为Q14角度标幺值：（±16384对应±2pi）即（±8192对应±pi），左移两位将其转换为（±32768对应±pi）
     AngleAdd_test = (sint16)(_IQ14atan2PU(((sint32)PLL.PllESpeed << 14), (((sint32)SMO.SmoVol_fc * 3217) << 5)) << 2);
 
-    PLL.PllEThetaOut = PLL.PllTheta + AngleAdd_test + g_AngleDiff;
+    PLL.PllEThetaOut = PLL.PllTheta + AngleAdd_test - g_AngleDiff;
+//    PLL.PllEThetaOut = PLL.PllTheta + AngleAdd_test;
     //滑模计算结束
 
     //若未切换到闭环，使用角度自增，切换后使用观测器角度
@@ -418,27 +424,27 @@ void StartSensorless(void)
     t_ACRIqPIOut = AcrPI_Q.ACR_PidOut;
 
     //根据Ud_ref补偿角度
-    if(1 == IFtoSMO_Switch)
-    {
-        if(g_Udref_Min > t_ACRIdPIOut)
-        {
-            g_AngleDiff = g_AngleDiff + g_AngleDiff_Step;
-        }
-        else if(g_Udref_Max < t_ACRIdPIOut)
-        {
-            g_AngleDiff = g_AngleDiff - g_AngleDiff_Step;
-        }
-        else
-        {
-//            g_AngleDiff = g_AngleDiff;
-        }
-    }
+//    if(1 == IFtoSMO_Switch)
+//    {
+//        if(g_Udref_Min > t_ACRIdPIOut)
+//        {
+//            g_AngleDiff = g_AngleDiff + g_AngleDiff_Step;
+//        }
+//        else if(g_Udref_Max < t_ACRIdPIOut)
+//        {
+//            g_AngleDiff = g_AngleDiff - g_AngleDiff_Step;
+//        }
+//        else
+//        {
+////            g_AngleDiff = g_AngleDiff;
+//        }
+//    }
 
     //切换到无感后计算电流前馈（解耦）
-    if(IFtoSMO_Switch != 0)
-    {
-        FeedforwardACR(&AcrPI_D, &AcrPI_Q, ValTemp);
-    }
+//    if(IFtoSMO_Switch != 0)
+//    {
+//        FeedforwardACR(&AcrPI_D, &AcrPI_Q, ValTemp);
+//    }
 
 
     Us.D =  (sint32)(((sint64)AcrPI_D.ACR_PidOut << 14) / ValTemp);    //将ACR输出给到坐标变化结构体变量
@@ -851,7 +857,7 @@ void RecordAcrControl(uint16 ParNum)
     {
         RecordNum =ParNum;
     }
-    else if(RecordCnt == 1024)
+    else if(RecordCnt == RECORDLENTH)
     {
         ProtocalParRev422.RecordFinish = RecordNum;
         RecordNum = 0;
@@ -863,32 +869,17 @@ void RecordAcrControl(uint16 ParNum)
     switch(RecordNum)
     {
     case 1:
-        RevArray[RecordCnt] = AcrPI_Q.I_Fdb;
-        RecordCnt++;
+          RevArray[RecordCnt] = SMO.SmoEIalpha;
+          RevArray2[RecordCnt] = SMO.SmoIalpha;
+          RevArray3[RecordCnt] = SMO.SmoEUalpha;
+          RevArray4[RecordCnt] = SMO.SmoUalpha;
+          RevArray5[RecordCnt] = SMO.SmoEUbeta;
+          RevArray6[RecordCnt] = SMO.SmoUbeta;
+          RecordCnt++;
         break;
     case 2:
-        RevArray[RecordCnt] = AcrPI_D.I_Fdb;
-        RecordCnt++;
-        break;
-    case 3:
-        RevArray[RecordCnt] = Us.Q;
-        RecordCnt++;
-        break;
-    case 4:
-        RevArray[RecordCnt] = Us.D;
-        RecordCnt++;
-        break;
-    case 5:
-        RevArray[RecordCnt] = AcrPI_Q.ACR_PidOut;
-        RecordCnt++;
-        break;
-    case 6:
-        RevArray[RecordCnt] = AcrPI_D.ACR_PidOut;
-        RecordCnt++;
-        break;
-    case 7:
-        RevArray[RecordCnt] = g_AngleDiff;
-        RecordCnt++;
+          RevArray[RecordCnt] = g_AngleDiff;
+          RecordCnt++;
         break;
     default:
         break;

@@ -64,9 +64,12 @@ void SmoCalc(SMO_STRUCT *p)
                              + (((sint32)p->Smo_G * (sint32)(p->SmoUalpha - p->SmoEZalpha - p->SmoEUalpha))>>14));
     p->SmoEIbeta = (sint16)( (((sint32)p->Smo_F * (sint32)p->SmoEIbeta)>>13)
                            + (((sint32)p->Smo_G * (sint32)(p->SmoUbeta - p->SmoEZbeta - p->SmoEUbeta))>>14));
-    //符号函数（无斜坡）
-    p->SmoEZalpha = (sint16)(((sint32)SignFcn(p->SmoEIalpha - p->SmoIalpha) * p->Smo_Ksw) >> 14);
-    p->SmoEZbeta  = (sint16)(((sint32)SignFcn(p->SmoEIbeta - p->SmoIbeta) * p->Smo_Ksw) >> 14);
+//    //符号函数（无斜坡）
+//    p->SmoEZalpha = (sint16)(((sint32)SignFcn(p->SmoEIalpha - p->SmoIalpha) * p->Smo_Ksw) >> 14);
+//    p->SmoEZbeta  = (sint16)(((sint32)SignFcn(p->SmoEIbeta - p->SmoIbeta) * p->Smo_Ksw) >> 14);
+    //符号函数（有斜坡）*****************偏移值为Q13格式，偏移范围为0-8192，按照偏移超过0.1进入饱和，选取819参数
+    p->SmoEZalpha = (sint16)(((sint32)SlopeFcn((p->SmoEIalpha - p->SmoIalpha),IQ13(0.02)) * p->Smo_Ksw) >> 14);
+    p->SmoEZbeta  = (sint16)(((sint32)SlopeFcn((p->SmoEIbeta - p->SmoIbeta),IQ13(0.02)) * p->Smo_Ksw) >> 14);
  //   if(LowVolFlag)
  //   {
  //       p->SmoEUalpha = RCFilter(p->SmoEZalpha, p->SmoEUalpha, tempSmoVol_a);   //参数20
@@ -81,8 +84,8 @@ void SmoCalc(SMO_STRUCT *p)
 
 void InitSMO_Param(SMO_STRUCT *p)
 {
-     p->Smo_F = 7971;     //e^(-R/Lm*Ts) (IQ13)
-     p->Smo_G = 807;     //(1/R)*(1-e^(-R/Lm*Ts)) (IQ13)
+     p->Smo_F = 7705;     //e^(-R/Lm*Ts) (IQ13)
+     p->Smo_G = 2112;     //(1/R)*(1-e^(-R/Lm*Ts)) (IQ14)
      p->Smo_Ksw = 8800;   //SMO中符号函数增益 (IQ14)，暂定0.5
      p->SmoVol_fc = 10;  //反电动势滤波器截止频率 (IQ0)
      p->SmoVol_a = CalcFilterCoef(p->SmoVol_fc, (sint16)pDRVParam->OEM_CarrWareFreq);  //计算RC滤波器迭代系数

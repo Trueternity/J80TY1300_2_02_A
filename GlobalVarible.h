@@ -47,6 +47,8 @@
 
 #define FAULT   GpioDataRegs.GPBDAT.bit.GPIOB12
 
+#define RECORDLENTH  (170)
+
 //控制相关设置
 #define CURRLOOPCNT   (10)   // 电流环运行次数(次)（运行完后执行速度环）
 #define LEVEL         3      // 运行模式
@@ -64,7 +66,7 @@
                              // CUT_KEEPTIME * PWM频率/(CURRLOOPCNT*1000) (ms)
 #define LOC_VOLTAGE   (1200)  // 初始定位电压(Q14标幺值)需根据实际电压计算
 
-#define RECORD_LENTH  (1024)
+//#define RECORD_LENTH  (1024)
 //******************调试时使能1*******************************//
 //******************正式产品不使能*****************************//
 #define DEBUG_EN       1

@@ -22,7 +22,12 @@ int i= 0;
 uint16 iscA = 0;
 uint16 iscB = 0;
 uint16 SendArray[60] = {0};
-uint16 RevArray[1024] = {0};
+uint16 RevArray[RECORDLENTH] = {0};
+uint16 RevArray2[RECORDLENTH] = {0};
+uint16 RevArray3[RECORDLENTH] = {0};
+uint16 RevArray4[RECORDLENTH] = {0};
+uint16 RevArray5[RECORDLENTH] = {0};
+uint16 RevArray6[RECORDLENTH] = {0};
 //uint16 ReceiveArrayA[35] = {0};
 uint16 Loop_Cnt = 0;
 extern sint16 SpeedRef_Temp;
@@ -240,39 +245,19 @@ void SendHost_Data(Tx_Data *Data)
             {
                 SendArray[42] = (RevArray[RecordReadCnt]>>8) & 0x00FF;
                 SendArray[43] = (RevArray[RecordReadCnt]) & 0x00FF;
+                SendArray[44] = (RevArray2[RecordReadCnt]>>8) & 0x00FF;
+                SendArray[45] = (RevArray2[RecordReadCnt]) & 0x00FF;
+                SendArray[46] = (RevArray3[RecordReadCnt]>>8) & 0x00FF;
+                SendArray[47] = (RevArray3[RecordReadCnt]) & 0x00FF;
+                SendArray[48] = (RevArray4[RecordReadCnt]>>8) & 0x00FF;
+                SendArray[49] = (RevArray4[RecordReadCnt]) & 0x00FF;
+                SendArray[50] = (RevArray5[RecordReadCnt]>>8) & 0x00FF;
+                SendArray[51] = (RevArray5[RecordReadCnt]) & 0x00FF;
+                SendArray[52] = (RevArray6[RecordReadCnt]>>8) & 0x00FF;
+                SendArray[53] = (RevArray6[RecordReadCnt]) & 0x00FF;
                 RecordReadCnt++;
             }
             else if(ProtocalParRev422.RecordFinish == 0x02)
-            {
-                SendArray[44] = (RevArray[RecordReadCnt]>>8) & 0x00FF;
-                SendArray[45] = (RevArray[RecordReadCnt]) & 0x00FF;
-                RecordReadCnt++;
-            }
-            else if(ProtocalParRev422.RecordFinish == 0x03)
-            {
-                SendArray[46] = (RevArray[RecordReadCnt]>>8) & 0x00FF;
-                SendArray[47] = (RevArray[RecordReadCnt]) & 0x00FF;
-                RecordReadCnt++;
-            }
-            else if(ProtocalParRev422.RecordFinish == 0x04)
-            {
-                SendArray[48] = (RevArray[RecordReadCnt]>>8) & 0x00FF;
-                SendArray[49] = (RevArray[RecordReadCnt]) & 0x00FF;
-                RecordReadCnt++;
-            }
-            else if(ProtocalParRev422.RecordFinish == 0x05)
-            {
-                SendArray[50] = (RevArray[RecordReadCnt]>>8) & 0x00FF;
-                SendArray[51] = (RevArray[RecordReadCnt]) & 0x00FF;
-                RecordReadCnt++;
-            }
-            else if(ProtocalParRev422.RecordFinish == 0x06)
-            {
-                SendArray[52] = (RevArray[RecordReadCnt]>>8) & 0x00FF;
-                SendArray[53] = (RevArray[RecordReadCnt]) & 0x00FF;
-                RecordReadCnt++;
-            }
-            else if(ProtocalParRev422.RecordFinish == 0x07)
             {
                 SendArray[54] = (RevArray[RecordReadCnt]>>8) & 0x00FF;
                 SendArray[55] = (RevArray[RecordReadCnt]) & 0x00FF;
@@ -280,7 +265,7 @@ void SendHost_Data(Tx_Data *Data)
             }
             else{}
 
-            if(RecordReadCnt >= 1024)
+            if(RecordReadCnt >= RECORDLENTH)
             {
                 ProtocalParRev422.RecordFinish = 0;
                 RecordReadCnt = 0;
@@ -293,10 +278,10 @@ void SendHost_Data(Tx_Data *Data)
             SendArray[43] =   AcrPI_Q.I_Fdb & 0x00FF;
             SendArray[44] = ((AcrPI_D.I_Fdb)>>8) & 0x00FF;
             SendArray[45] =   AcrPI_D.I_Fdb & 0x00FF;
-//            SendArray[46] = ((Us.Q)>>8) & 0x00FF;
-//            SendArray[47] =   Us.Q & 0x00FF;
-            SendArray[46] = ((g_AngleDiff)>>8) & 0x00FF;
-            SendArray[47] =   g_AngleDiff & 0x00FF;
+            SendArray[46] = ((Us.Q)>>8) & 0x00FF;
+            SendArray[47] =   Us.Q & 0x00FF;
+//            SendArray[46] = ((g_AngleDiff)>>8) & 0x00FF;
+//            SendArray[47] =   g_AngleDiff & 0x00FF;
             SendArray[48] = ((Us.D)>>8) & 0x00FF;
             SendArray[49] =   Us.D & 0x00FF;
             SendArray[50] = ((AcrPI_Q.ACR_PidOut)>>8) & 0x00FF;
