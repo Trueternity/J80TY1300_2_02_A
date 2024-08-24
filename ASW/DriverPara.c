@@ -33,9 +33,8 @@ sint16 g_UqMax  = 0;      //q轴输出电压最大值（IQ14）
 sint16 g_UqMin  = 0;      //q轴输出电压最小值（IQ14）
 sint16 g_UdMax  = 0;      //d轴输出电压最大值（IQ14）
 sint16 g_UdMin  = 0;      //d轴输出电压最大值（IQ14）
-sint32 g_AcrIntgMax = 0;  //电流环误差积分上限值（IQ13）
-sint32 g_AcrIntgMin = 0;  //电流环误差积分下限值（IQ13）
-
+sint16 g_AngleMax = 0;  //电流环误差积分上限值（IQ13）
+sint16 g_AngleMin = 0;  //电流环误差积分下限值（IQ13）
 
 //ASR.c中引用
 sint16 g_AsrKp_Sensor;  //有感kp，特别注意Kp为IQ13  范围-4 t0 +4
@@ -167,6 +166,12 @@ boolean InitDriverParam(uint16 DriverSN)
         //g_UqMax = 16000;//IQ14 -----
         g_UqMax = 15000;//IQ14
         g_UqMin = -g_UqMax;//IQ14
+
+        /*弱磁环PI参数设置/         */
+        g_AngleMax = 0;//IQ14
+        g_AngleMin = -4096;//IQ14 -45°
+
+
         /*速度环PI参数设置*/
         //无感参数
   //      g_AsrKp_Sensorless = 12;//IQ19 原28 20211213改为18

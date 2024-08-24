@@ -67,6 +67,41 @@ typedef struct ACR_PI_DEF {
                               1\
                                } //输出化参数
 
+typedef struct WD_PI_DEF {
+
+    sint16 WD_Ref;     //d轴或q轴电流参考（IQ13）
+    sint16 WD_Fdb;     //d轴或q轴电流反馈（ IQ13）
+
+    //PID 参数
+    sint16 WD_Kp;  //特别注意Kp为IQ5  范围-1024 t0 +1024
+    sint16 WD_Ki;  //特别注意Ki为IQ5  范围-1024 to +1024
+
+    //PID内部变量
+    sint16 WD_Err;        //d轴或q轴给定和参考之差 IQ13
+    sint32 WD_Up;         //d轴或q轴PID比例项 IQ14
+    sint32 WD_Ui;         //d轴或q轴PID积分项 IQ14
+    sint32 WD_IntgErr;    //d轴或q轴误差累积 IQ13
+    sint32 WD_IntgMax;    //d轴或q轴误差积分上限值 IQ13
+    sint32 WD_IntgMin;    //d轴或q轴误差积分下限值 IQ13
+
+    sint32 WD_U1;         // d轴或q轴PID没有饱和限幅的输出 IQ14
+    // d轴输出上限值(IQ14): 0.1*Udmax = 0.1*We*iq*Lq
+    sint32 WD_OutMax;
+    // d轴输出下限值(IQ14): -0.1*Udmax = -0.1*We*iq*Lq
+    sint32 WD_OutMin;
+
+    sint16 WD_PidOut;   // d轴或q轴PID输出  IQ14
+
+    uint16 WD_Satu_Flg;  //电流环输出饱和标志位，饱和时为0，不饱和时为1
+}WD_PI_STRUCT;
+
+#define WDPI_CONST_DEFAULTS {0,0,\
+                              0,0,\
+                              0,0,0,0,0,0,\
+                              0,0,0,0,\
+                              1\
+                               } //输出化参数
+
 
 /***********************************************************************
 * 函 数 名   : Calc_ACR_PI()
@@ -90,7 +125,7 @@ typedef struct ACR_PI_DEF {
 ***********************************************************************/
 void CalcACR_PI(ACR_PI_STRUCT *p);
 
-
+void CalcWD_PI(WD_PI_STRUCT *p);
 /***********************************************************************
 * 函数名:InitACR_Param_D
 *
@@ -122,6 +157,7 @@ void InitACR_Param_D(ACR_PI_STRUCT *p);
 *        UqMax    = Udc/sqrt(3)
 ***********************************************************************/
 void InitACR_Param_Q(ACR_PI_STRUCT *p);
+void InitWD_Param(WD_PI_STRUCT *p);
 
 /***********************************************************************
 * 函数名:StartACR
@@ -150,6 +186,7 @@ void StartACR(ADCSAMPLE_STRUCT *p);
 *          对PI参数赋值
 ***********************************************************************/
 void ClearACR_Param(ACR_PI_STRUCT *p);
+void ClearWD_Param(WD_PI_STRUCT *p);
 
 /***********************************************************************
 * 函数名:FeedforwardACR

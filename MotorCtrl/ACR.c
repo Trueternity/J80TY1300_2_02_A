@@ -41,8 +41,11 @@ extern sint16 g_UqMax;  //q轴输出电压最大值（IQ14）
 extern sint16 g_UqMin;  //q轴输出电压最小值（IQ14）
 extern sint16 g_UdMax;  //d轴输出电压最大值（IQ14）
 extern sint16 g_UdMin;  //d轴输出电压最小值（IQ14）
-extern sint32 g_AcrIntgMax;  //电流环误差积分上限值（IQ13）
-extern sint32 g_AcrIntgMin;  //电流环误差积分下限值（IQ13）
+extern sint16 g_AngleMax;  //电流环误差积分上限值（IQ13）
+extern sint16 g_AngleMin;  //电流环误差积分下限值（IQ13）
+
+//extern sint32 g_AcrIntgMax;  //电流环误差积分上限值（IQ13）
+//extern sint32 g_AcrIntgMin;  //电流环误差积分下限值（IQ13）
 extern sint16 g_Wen;
 
 sint16 g_Ud = 0;
@@ -58,6 +61,7 @@ extern sint16 m_UqFeed         ;//Q轴前馈量
 
 extern STATEMACHINE_TEST StateTest;
 extern sint16 ValTemp;
+extern sint16 ValTempLim;
 
 extern uint16 LowVolFlag;
 //sint32 k_Q14 = 16384;
@@ -170,6 +174,85 @@ void CalcACR_PI(ACR_PI_STRUCT *p)
     }
 }
 
+void CalcWD_PI(WD_PI_STRUCT *p)
+{
+//---------------------------------------------------------------------
+//------PID计算积分项输出------------------------------------------------
+//---------------------------------------------------------------------
+    // 计算误差=参考-反馈(IQ13)
+    p->WD_Err = p->WD_Ref - p->WD_Fdb;
+
+  //  if(p->ACR_Err>=800)
+ //   {
+  //      p->ACR_Err = 800;
+ //   }
+ //   else if(p->ACR_Err<=-800)
+ //   {
+ //       p->ACR_Err = -800;
+//    }
+//    else
+//    {}
+
+    //误差积分（IQ13）= 误差累加    20240425魏旭来增加
+    if(1 == p->WD_Satu_Flg)
+    {
+        p->WD_IntgErr = p->WD_IntgErr + p->WD_Err;
+    }
+
+    // 误差积分限幅(Intgmin,Intgmax) (IQ13)
+    if (p->WD_IntgErr > p->WD_IntgMax)
+        {
+           p->WD_IntgErr = p->WD_IntgMax;
+        }
+    else if(p->WD_IntgErr < p->WD_IntgMin)
+        {
+            p->WD_IntgErr = p->WD_IntgMin;
+        }
+
+    //计算d轴积分项Ui IQ(IQ14) = IntgErr(IQ13) * Ki(IQ5) >> 4 *Ts
+    //                        = IntgErr(IQ13) * Ki(IQ5) >> 4 >> 13
+    p->WD_Ui = (sint32)(( (sint64)p->WD_Ki * (sint64)p->WD_IntgErr ) >> 17);
+
+
+//---------------------------------------------------------------------
+//------PID计算积分项输出------------------------------------------------
+//---------------------------------------------------------------------
+    //计算比例项Up  Up(IQ14) = Err(IQ13) * Kp(IQ5) >> 4;
+    p->WD_Up = ( ((sint32)p->WD_Err) * ((sint32)p->WD_Kp) ) >> 4;
+
+    // 比例项限幅为(Outmax,Outmin) (IQ14)
+    if (p->WD_Up >= p->WD_OutMax)
+        {
+         p->WD_Up = p->WD_OutMax;
+         p->WD_IntgErr = 0;
+        }
+    if (p->WD_Up <= p->WD_OutMin)
+        {
+        p->WD_Up = p->WD_OutMin;
+        p->WD_IntgErr = 0;
+        }
+
+//---------------------------------------------------------------------
+//------PID计算输出------------------------------------------------
+//---------------------------------------------------------------------
+    //输出（IQ14） = 积分项（IQ14）+ 比例项（IQ14）
+    p->WD_U1 = (p->WD_Ui + p->WD_Up);
+
+    //输出限幅为(Outmax,Outmin) (IQ14)
+    if(p->WD_U1 >= p->WD_OutMax)
+    {
+        p->WD_PidOut = (sint16)p->WD_OutMax;
+    }
+    else if(p->WD_U1 <= p->WD_OutMin)
+    {
+        p->WD_PidOut =(sint16)p->WD_OutMin;
+    }
+    else
+    {
+        p->WD_PidOut = (sint16)p->WD_U1;
+    }
+}
+
 
 /***********************************************************************
 * 函数名:InitACR_Param_D
@@ -265,6 +348,29 @@ void InitACR_Param_Q(ACR_PI_STRUCT *p)
 
 }
 
+void InitWD_Param(WD_PI_STRUCT *p)
+{
+
+    p->WD_Kp = g_WDKp;  //给定Kp
+    p->WD_Ki = g_WDKi;  //给定Ki
+    // 限制PI输出最大值
+    p->WD_OutMax = g_AngleMax;
+    p->WD_OutMin = g_AngleMin;
+
+    //根据输出限幅设置积分限幅
+    if(0 < p->WD_Ki)
+    {
+        p->WD_IntgMax = (p->WD_OutMax << 17) / p->WD_Ki;
+//        p->ACR_IntgMax = ((p->ACR_OutMax << 17) / p->ACR_Ki) << 1 ; //因3.2kw 电机到3kw转速降到 9200怀疑积分限幅了。
+    }
+    else
+    {
+        p->WD_IntgMax = 0;
+    }
+    p->WD_IntgMin = -p->WD_IntgMax;
+
+}
+
 /***********************************************************************
 * 函数名:ClearACR_Param
 *
@@ -284,6 +390,16 @@ void ClearACR_Param(ACR_PI_STRUCT *p)
     p->ACR_Err = 0;
     // 误差累积清零
     p->ACR_IntgErr = 0;
+
+}
+
+void ClearWD_Param(WD_PI_STRUCT *p)
+{
+
+    // 计算误差清零
+    p->WD_Err = 0;
+    // 误差累积清零
+    p->WD_IntgErr = 0;
 
 }
 
@@ -340,6 +456,7 @@ void StartSensorless(void)
     static uint16 m_sector = 0;
 //    static boolean LocationFinish = 0;
     static uint16 m_sector_cnt = 0;
+    static sint16 FW_angle_rad = 0;
 
     g_ACRCNT ++;    // 电流环计算次数
 
@@ -603,13 +720,32 @@ void StartSensorless(void)
             //计算速度环，使用锁相环估算速度进行计算
             StartASR(PLL.PllESpeed_M, AcrPI_Q.ACR_Satu_Flg);
 
+//*****************************2024年8月24日增加弱磁控制算法***************************************//
+            PID_fw.WD_Fdb = Norm(AcrPI_D.ACR_PidOut,AcrPI_Q.ACR_PidOut);
+            PID_fw.WD_Ref = ValTempLim;
+
+            CalcWD_PI(&PID_fw);//////需要对弱磁PID进行输出限制，最大限制在0 最小限制在-45°
+
+            FW_angle_rad = MATH_PI_OVER_TWO_IQ - PID_fw.WD_PidOut;
+
+            if(AsrPI.ASR_PidOut >= 0)
+            {
+                ////速度环输出为Q13格式，Cos计算输出为Q14格式，两者相乘右移14位需要转换为Q13格式                                ;
+                AcrPI_D.I_Ref = (sint16)(((sint32)Cos((sint16)FW_angle_rad) * AsrPI.ASR_PidOut)>>14);
+            }
+            else
+            {
+                AcrPI_D.I_Ref = -(sint16)(((sint32)Cos((sint16)FW_angle_rad) * AsrPI.ASR_PidOut)>>14);
+            }
+            AcrPI_Q.I_Ref = (sint16)(((sint32)Sin((sint16)FW_angle_rad) * AsrPI.ASR_PidOut)>>14);
+
               //闭环切回到开环测试程序，暂不使用
 //            //根据电机极对数和估算机械转速计算角度步长，使角度步长与电机速度同步，电流给定与闭环同步
 //            Angle_Step = ((sint32)PLL.PllESpeed_M * pMTParam->MT_PolePairs * 28) >> 8;
 
 
-            AcrPI_Q.I_Ref = AsrPI.ASR_PidOut;
-            AcrPI_D.I_Ref = 0;
+ //           AcrPI_Q.I_Ref = AsrPI.ASR_PidOut;
+ //           AcrPI_D.I_Ref = 0;
         }
         //自动切换程序
         if ((Abs(AsrPI.Speed_Ramp - PLL.PllESpeed_M) < 50)

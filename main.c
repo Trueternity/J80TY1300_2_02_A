@@ -141,6 +141,7 @@ uint16 POWER_LIM_FLAG = 0;//限功率运行标志
 int16 UDC_Temp = 0;
 uint16 UDC_Low_Protect = 0;
 sint16 ValTemp = 0;
+sint16 ValTempLim = 0;
 
 /********************************/
 
@@ -334,7 +335,8 @@ interrupt void MainISR(void)
     static uint32 dz_speed_cnt = 0;
     GetADC_IsSampVal(&AdcSampVal);                                     //ADC读取电流值
     AdcSampVal.VdcMeas = (sint16)((((sint32)(AdcSampVal.ADC_270vRead)) * g_k_HV_Smp2PU) >> 10);  //已标幺，,电压标幺值标定为IQ14格式
-    ValTemp =  AdcSampVal.VdcMeas;
+    ValTemp = (sint16)(((sint32)AdcSampVal.VdcMeas * 9459)>>14);//((1/squrt(3)))*16384 = 8513;
+    ValTempLim = (sint16)(((sint32)ValTemp*14746)>>14);//0.9
 
     // 判断是否进行电流零漂处理
     if((TRUE == GlobleFlag.b_InitADCSampValEn)&&
@@ -449,6 +451,8 @@ interrupt void Timer1msISR(void)
         InitACR_Param_D(&AcrPI_D);                                     //初始化ACR参数
         InitACR_Param_Q(&AcrPI_Q);
 
+        InitWD_Param(&PID_fw);
+
         /*ASR参数初始化*/
         InitASR_Param(&AsrPI);
         InitSlewPerSeconds(&Speed_Ramp, 1000);
@@ -470,6 +474,9 @@ interrupt void Timer1msISR(void)
     {
         ClearACR_Param(&AcrPI_D);//清除ACR积分项
         ClearACR_Param(&AcrPI_Q);
+
+        ClearWD_Param(&PID_fw);
+
         ClearASR_Param(&AsrPI);
         ClearPLL_Param(&PLL);
         Rslvr.speed = 0;
@@ -522,7 +529,6 @@ interrupt void Timer10msISR(void)
 ********************************************************************************************/
 interrupt void Timer100msISR(void)
 {
-    static uint16 V28_cnt = 0;
     if(1 == GlobleFlag.b_ThetaLocationEn)
     {
         //刘伟20240419增加   定位阶段相电流采集

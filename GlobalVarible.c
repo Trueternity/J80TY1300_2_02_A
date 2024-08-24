@@ -60,6 +60,9 @@ uint16 Model_B = 0;            //状态切换,1正常运行，2维护，3集中加载
 sint16 g_AcrKp = 0;       //特别注意Kp为IQ10  范围-32 t0 +32
 sint16 g_AcrKi = 0;       //特别注意Ki为IQ13  范围-4 to +4
 
+sint16 g_WDKp = 0;       //特别注意Kp为IQ10  范围-32 t0 +32
+sint16 g_WDKi = 0;       //特别注意Ki为IQ13  范围-4 to +4
+
 uint16 Flash_Flag = 0;
 
 //电机上传你参数
@@ -115,6 +118,7 @@ const MotorPara   *pMTParam;       // 电机参数
 
 ACR_PI_STRUCT      AcrPI_D = ACRPI_CONST_DEFAULTS;
 ACR_PI_STRUCT      AcrPI_Q = ACRPI_CONST_DEFAULTS;
+WD_PI_STRUCT      PID_fw = WDPI_CONST_DEFAULTS;
 ASR_PI_STRUCT      AsrPI   = ASRPI_CONST_DEFAULTS;
 Slope_Typedef      Speed_Ramp;
 
