@@ -40,8 +40,8 @@ const MotorPara c_MotorParam1 =
     1,                         // MT_ResistRadixPoint: 电阻精度小数点后1位(0 1 2 3:  默认=1)
     4580,                       // MT_StatResist: 电机电阻 458mΩ(默认0.1mΩ)
     1,                         // MT_InductRadixPoint: 电感精度小数点后1位(0 1 2 3:  默认=1)
-    11800,                      // MT_StatInductD： 电机直轴电感1.18mHuH(默认0.1uH)
-    11800,                      // MT_StatInductQ： 电机交轴电感uH(默认0.1uH)
+    10000,                      // MT_StatInductD： 电机直轴电感1.18mHuH(默认0.1uH)
+    10000,                      // MT_StatInductQ： 电机交轴电感uH(默认0.1uH)
     0,                         // MT_Inertia: 电机转动惯量
     18,                         // MT_Posif: 电机转子磁链: 0.0529Wb (默认 1mWb) (乘0.6为32)
 
@@ -69,10 +69,10 @@ const MotorPara c_MotorParam2 =
     1,                         // RV_PolePairs:旋转变压器极对数1对
 
     1,                         // MT_ResistRadixPoint: 电阻精度小数点后1位(0 1 2 3:  默认=1)
-    410,                       // MT_StatResist: 电机电阻 412mΩ(默认0.1mΩ)
+    4672,                       // MT_StatResist: 电机电阻 412mΩ(默认0.1mΩ)
     1,                         // MT_InductRadixPoint: 电感精度小数点后1位(0 1 2 3:  默认=1)
-    8800,                      // MT_StatInductD： 电机直轴电感0.88mHuH(默认0.1uH)
-    8800,                      // MT_StatInductQ： 电机交轴电感uH(默认0.1uH)
+    6300,                      // MT_StatInductD： 电机直轴电感0.88mHuH(默认0.1uH)
+    6300,                      // MT_StatInductQ： 电机交轴电感uH(默认0.1uH)
     0,                         // MT_Inertia: 电机转动惯量
     32,                         // MT_Posif: 电机转子磁链: 0.0529Wb (默认 1mWb)  未定
 

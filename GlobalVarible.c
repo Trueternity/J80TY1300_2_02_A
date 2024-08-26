@@ -63,6 +63,9 @@ sint16 g_AcrKi = 0;       //特别注意Ki为IQ13  范围-4 to +4
 sint16 g_WDKp = 0;       //特别注意Kp为IQ10  范围-32 t0 +32
 sint16 g_WDKi = 0;       //特别注意Ki为IQ13  范围-4 to +4
 
+sint16 g_SMO_F = 0;
+sint16 g_SMO_G = 0;
+
 uint16 Flash_Flag = 0;
 
 //电机上传你参数

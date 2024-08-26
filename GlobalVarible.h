@@ -137,6 +137,9 @@ extern sint16 g_AcrKi;       //特别注意Ki为IQ13  范围-4 to +4
 extern sint16 g_WDKp;       //特别注意Kp为IQ10  范围-32 t0 +32
 extern sint16 g_WDKi;       //特别注意Ki为IQ13  范围-4 to +4
 
+extern sint16 g_SMO_F;
+extern sint16 g_SMO_G;
+
 extern sint16 g_PllKp;       //特别注意Kp为IQ10  范围-32 t0 +32
 extern sint16 g_PllKi;       //特别注意Ki为IQ13  范围-4 to +4
 extern sint16 g_AsrKp_Sensorless;  //无感kp，特别注意Kp为IQ13  范围-4 t0 +4
