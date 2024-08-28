@@ -560,7 +560,7 @@ void StartSensorless(void)
     //切换到无感后计算电流前馈（解耦）
 //    if(IFtoSMO_Switch != 0)
 //    {
-//        FeedforwardACR(&AcrPI_D, &AcrPI_Q, ValTemp);
+//        FeedforwardACR(&AcrPI_D, &AcrPI_Q, 270);
 //    }
 
 
@@ -1010,7 +1010,7 @@ void RecordAcrControl(uint16 ParNum)
           RevArray3[RecordCnt] = SMO.SmoEUalpha;
           RevArray4[RecordCnt] = SMO.SmoUalpha;
           RevArray5[RecordCnt] = SMO.SmoEUbeta;
-          RevArray6[RecordCnt] = SMO.SmoUbeta;
+          RevArray6[RecordCnt] = PLL.PllEThetaOut;
           RecordCnt++;
         break;
     case 2:

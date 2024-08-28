@@ -192,7 +192,7 @@ void main(void)
 
 /******Initialize PWM**********/
     // 100us周期，3us死区， PWMgao有效
-    Initpwm(1000,300,TRUE);
+    Initpwm(1000,210,TRUE);
     DisablePWM();
 //驱动器参数初始化20240821增加
     InitDriverParam(1);    //
@@ -335,6 +335,7 @@ interrupt void MainISR(void)
     static uint32 dz_speed_cnt = 0;
     GetADC_IsSampVal(&AdcSampVal);                                     //ADC读取电流值
     AdcSampVal.VdcMeas = (sint16)((((sint32)(AdcSampVal.ADC_270vRead)) * g_k_HV_Smp2PU) >> 10);  //已标幺，,电压标幺值标定为IQ14格式
+    AdcSampVal.VdcMeas = 16383;
     Vdc_Over_Sqrt_Three = (sint16)(((sint32)AdcSampVal.VdcMeas * 9459)>>14);//((1/squrt(3)))*16384 = 8513;
     Vdc_Over_Sqrt_ThreeLim = (sint16)(((sint32)Vdc_Over_Sqrt_Three*14746)>>14);//0.9
 
@@ -359,8 +360,8 @@ interrupt void MainISR(void)
         SMO.Smo_F = ProtocalParRev422.SMOF;
         SMO.Smo_G = ProtocalParRev422.SMOG;
         SMO.Smo_Ksw = ProtocalParRev422.SMOKSW;
-//        SMO.SmoVol_fc = ProtocalParRev422.Volfc;
-        g_AngleDiff = ProtocalParRev422.Volfc;
+        SMO.SmoVol_fc = ProtocalParRev422.Volfc;
+//        g_AngleDiff = ProtocalParRev422.Volfc;
         IF_CURRENT = ProtocalParRev422.StartIF;
  //       g_AngleDiff = ProtocalParRev422.StartIF;
 
@@ -611,7 +612,7 @@ void run_alarm_1(void)//100us
         }
     }
     //相电流过流
-    if((Abs(iau0)>230)||(Abs(ibu0)>230)||(Abs(icu0)>230))       //46A
+    if((Abs(iau0)>150)||(Abs(ibu0)>150)||(Abs(icu0)>150))       //46A //25A//30
     {
 
         if(iac_stop_cnt<2)
@@ -848,7 +849,7 @@ void run_alarm_2(void)  //1ms
      {
          idc_flag_gj = 0;
      }
-
+////***************************堵转//失步保护******************************//
 //     if((Idc_up < 3) && (PLL.PllESpeed_M >= 6000))
 //     {
 //        if(idc_flag_gj001<2000)

@@ -87,7 +87,7 @@ void InitSMO_Param(SMO_STRUCT *p)
      p->Smo_F = g_SMO_F;     //e^(-R/Lm*Ts) (IQ13)
      p->Smo_G = g_SMO_G;     //(1/R)*(1-e^(-R/Lm*Ts)) (IQ14)
      p->Smo_Ksw = 8800;   //SMO中符号函数增益 (IQ14)，暂定0.5
-     p->SmoVol_fc = 10;  //反电动势滤波器截止频率 (IQ0)
+     p->SmoVol_fc = 30;  //反电动势滤波器截止频率 (IQ0)
      p->SmoVol_a = CalcFilterCoef(p->SmoVol_fc, (sint16)pDRVParam->OEM_CarrWareFreq);  //计算RC滤波器迭代系数
   //   tempSmoVol_a = CalcFilterCoef(25, (sint16)pDRVParam->OEM_CarrWareFreq);
 }
@@ -187,7 +187,7 @@ void PllCalc(PLL_STRUCT *p)
         }
 //TODO
 //    p->PllTheta = p->PllTheta + ((p->PLL_SpeedPidOut + temperary)/20000)<<15;
-    p->PllTheta = p->PllTheta + (sint16)( ((sint32)(p->PLL_SpeedPidOut + temperary)*534)>>10 );
+    p->PllTheta = p->PllTheta + (sint16)( ((sint32)(p->PLL_SpeedPidOut + temperary)*534)>>10 );//转速的单位是弧度每秒，534==（转速平均值*（1/10000）/2Π）*65536*1024
     //速度滤波
     p->PllESpeed = RCFilter(p->PLL_SpeedPidOut, p->PllESpeed, p->PllSpd_a);
     p->PllESpeed_M = (sint16)((((sint32)p->PllESpeed * 19557) >> 11) / pMTParam->MT_PolePairs);

@@ -176,7 +176,7 @@ void Init(void)
             g_AsrKp_Sensorless = 76;        //IQ19 原28 20211213改为18    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
             g_AsrKi_Sensorless = 30;        //IQ19 原52 20211213改为30
 
-            g_SpeedSlope_close = 4500;
+            g_SpeedSlope_close = 2500;
 
 //            Motor_Number_First = Motor_Number;      //上电后收第一次电机编号
 //            write_e2prom(0xFFF0);

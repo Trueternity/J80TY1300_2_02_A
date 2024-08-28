@@ -274,14 +274,14 @@ void SendHost_Data(Tx_Data *Data)
         }
         else
         {
-            SendArray[42] = ((AcrPI_Q.I_Fdb)>>8) & 0x00FF;
-            SendArray[43] =   AcrPI_Q.I_Fdb & 0x00FF;
-            SendArray[44] = ((AcrPI_D.I_Fdb)>>8) & 0x00FF;
-            SendArray[45] =   AcrPI_D.I_Fdb & 0x00FF;
-            SendArray[46] = ((Us.Q)>>8) & 0x00FF;
-            SendArray[47] =   Us.Q & 0x00FF;
-//            SendArray[46] = ((g_AngleDiff)>>8) & 0x00FF;
-//            SendArray[47] =   g_AngleDiff & 0x00FF;
+            SendArray[42] = ((AsrPI.Speed_Ref)>>8) & 0x00FF;
+            SendArray[43] =   AsrPI.Speed_Ref & 0x00FF;
+            SendArray[44] = ((AcrPI_Q.I_Ref)>>8) & 0x00FF;
+            SendArray[45] =   AcrPI_Q.I_Ref & 0x00FF;
+//            SendArray[46] = ((Us.Q)>>8) & 0x00FF;
+//            SendArray[47] =   Us.Q & 0x00FF;
+            SendArray[46] = ((AngleAdd_test)>>8) & 0x00FF;
+            SendArray[47] =   AngleAdd_test & 0x00FF;
             SendArray[48] = ((Us.D)>>8) & 0x00FF;
             SendArray[49] =   Us.D & 0x00FF;
             SendArray[50] = ((AcrPI_Q.ACR_PidOut)>>8) & 0x00FF;

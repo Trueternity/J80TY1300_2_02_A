@@ -64,8 +64,8 @@ const DriverPara c_DriverPara1 =
 {
     1,           // OEM_DriverSN: 驱动器型号9
 
-    4250,        // OEM_RateHighVolt： 单位0.1V，驱动器最大电压为425V，设置为电压基准值
-    2235,        // OEM_RHVAdcVolt:单位0.001驱动器最大电压425V，对应AD采样口电压2.235V
+    2700,        // OEM_RateHighVolt： 单位0.1V，驱动器最大电压为425V，设置为电压基准值
+    1420,        // OEM_RHVAdcVolt:单位0.001驱动器最大电压425V，对应AD采样口电压2.235V
 
     280,         // OEM_RateLowVolt: 驱动额定低压电压 28.0V
     0,           // OEM_RLVAdcVolt: 驱动额定低压电压对应ADC输入电压0V
@@ -95,8 +95,8 @@ const DriverPara c_DriverPara2 =
 {
     1,           // OEM_DriverSN: 驱动器型号9
 
-    4250,        // OEM_RateHighVolt： 单位0.1V，驱动器最大电压为425V，设置为电压基准值
-    2235,        // OEM_RHVAdcVolt:单位0.001驱动器最大电压425V，对应AD采样口电压2.235V
+    2700,        // OEM_RateHighVolt： 单位0.1V，驱动器最大电压为425V，设置为电压基准值
+    1420,        // OEM_RHVAdcVolt:单位0.001驱动器最大电压425V，对应AD采样口电压2.235V
 
     280,         // OEM_RateLowVolt: 驱动额定低压电压 28.0V
     0,           // OEM_RLVAdcVolt: 驱动额定低压电压对应ADC输入电压0V
