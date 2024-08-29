@@ -612,7 +612,7 @@ void run_alarm_1(void)//100us
         }
     }
     //相电流过流
-    if((Abs(iau0)>150)||(Abs(ibu0)>150)||(Abs(icu0)>150))       //46A //25A//30
+    if((Abs(iau0)>175)||(Abs(ibu0)>175)||(Abs(icu0)>175))       //46A //25A//30//35
     {
 
         if(iac_stop_cnt<2)

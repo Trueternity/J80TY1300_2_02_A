@@ -103,13 +103,13 @@ void Init(void)
             g_WDKi = 650 ;          //Q17格式
 
             g_PllKp = 10053;
-            g_PllKi = 31;
+            g_PllKi = 100;
 
             g_SMO_F = 7756;
             g_SMO_G = 1905;
 
             g_AsrKp_Sensorless = 28;        //IQ19 原28 20211213改为18    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
-            g_AsrKi_Sensorless = 52;        //IQ19 原52 20211213改为30
+            g_AsrKi_Sensorless = 58;        //IQ19 原52 20211213改为30
 
             g_SpeedSlope_close = 4500;
 
