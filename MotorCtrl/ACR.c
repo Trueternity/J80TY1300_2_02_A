@@ -74,6 +74,7 @@ extern uint16 RevArray6[RECORDLENTH];
 extern uint16 ReadWriteFlag;
 //static uint16 RecordCnt = 0;
 //static uint16 RecordNum = 0;
+sint16 test0003 = 0;;
 
 /***********************************************************************
 * 函 数 名   : Calc_ACR_PI()
@@ -457,6 +458,7 @@ void StartSensorless(void)
 //    static boolean LocationFinish = 0;
     static uint16 m_sector_cnt = 0;
     static sint16 FW_angle_rad = 0;
+    sint32 In1_2= 0, In2_2= 0;
 
     g_ACRCNT ++;    // 电流环计算次数
 
@@ -507,7 +509,7 @@ void StartSensorless(void)
     //计算结果为Q14角度标幺值：（±16384对应±2pi）即（±8192对应±pi），左移两位将其转换为（±32768对应±pi）
     AngleAdd_test = (sint16)(_IQ14atan2PU(((sint32)PLL.PllESpeed << 14), (((sint32)SMO.SmoVol_fc * 3217) << 5)) << 2);
 
-    PLL.PllEThetaOut = PLL.PllTheta + AngleAdd_test - g_AngleDiff;
+    PLL.PllEThetaOut = PLL.PllTheta + AngleAdd_test + g_AngleDiff;
 //    PLL.PllEThetaOut = PLL.PllTheta + AngleAdd_test;
     //滑模计算结束
 
@@ -532,6 +534,36 @@ void StartSensorless(void)
 
     AcrPI_D.I_Fdb = Is.D;    //电流值给到ACR结构体变量
     AcrPI_Q.I_Fdb = Is.Q;
+////*******************2024年8月29日加入DQ轴电压限幅**********************/////////////
+    // 限制D轴电压PI输出最大值不超过母线电压标幺值的1/根号3
+    AcrPI_D.ACR_OutMax = Vdc_Over_Sqrt_Three;
+    AcrPI_D.ACR_OutMin = -Vdc_Over_Sqrt_Three;
+    //根据输出限幅设置积分限幅
+    if(0 <AcrPI_D.ACR_Ki)
+    {
+        AcrPI_D.ACR_IntgMax = (AcrPI_D.ACR_OutMax << 17) / AcrPI_D.ACR_Ki;
+    }
+    else
+    {
+        AcrPI_D.ACR_IntgMax = 0;
+    }
+    AcrPI_D.ACR_IntgMin = -AcrPI_D.ACR_IntgMax;
+//    // 限制Q轴电压PI输出最大值不超过VS2-UD2
+    In1_2 = _IQ14mpy(Vdc_Over_Sqrt_Three, Vdc_Over_Sqrt_Three);
+    In2_2 = _IQ14mpy(AcrPI_D.ACR_PidOut,AcrPI_D.ACR_PidOut);
+    AcrPI_Q.ACR_OutMax = _IQ14sqrt((In1_2 - In2_2));
+    AcrPI_Q.ACR_OutMin = -AcrPI_Q.ACR_OutMax;
+    //根据输出限幅设置积分限幅
+    if(0 <AcrPI_Q.ACR_Ki)
+    {
+        AcrPI_Q.ACR_IntgMax = (AcrPI_Q.ACR_OutMax << 17) / AcrPI_Q.ACR_Ki;
+    }
+    else
+    {
+        AcrPI_Q.ACR_IntgMax = 0;
+    }
+    AcrPI_Q.ACR_IntgMin = -AcrPI_Q.ACR_IntgMax;
+/////**************************************************************************/////
 
     //计算PID
     CalcACR_PI(&AcrPI_D);    //计算D轴电流环
@@ -560,10 +592,11 @@ void StartSensorless(void)
     //切换到无感后计算电流前馈（解耦）
 //    if(IFtoSMO_Switch != 0)
 //    {
-//        FeedforwardACR(&AcrPI_D, &AcrPI_Q, 270);
+//        FeedforwardACR(&AcrPI_D, &AcrPI_Q, Vdc_Over_Sqrt_Three);
 //    }
 
-
+//    Us.D =  AcrPI_D.ACR_PidOut;    //将ACR输出给到坐标变化结构体变量
+//    Us.Q =  AcrPI_Q.ACR_PidOut;
     Us.D =  (sint32)(((sint64)AcrPI_D.ACR_PidOut << 14) / Vdc_Over_Sqrt_Three);    //将ACR输出给到坐标变化结构体变量
     Us.Q =  (sint32)(((sint64)AcrPI_Q.ACR_PidOut << 14) / Vdc_Over_Sqrt_Three);
 
@@ -571,7 +604,7 @@ void StartSensorless(void)
     if(IFtoSMO_Switch != 0)
     {
         //Us.Theta = PLL.PllEThetaOut + (sint16)(((sint32)PLL.PllESpeed_M * 671) >> 10);   //4对极
-        Us.Theta = PLL.PllEThetaOut + (sint16)(((sint32)PLL.PllESpeed_M * 335) >> 10);   //2对极
+        Us.Theta = PLL.PllEThetaOut + (sint16)(((sint32)PLL.PllESpeed_M * 335) >> 10);   //2对极 （2/60）*65536*（1/10000）*1024*1.5
     }
 
 #if DEBUG_EN
@@ -813,7 +846,7 @@ void FeedforwardACR(ACR_PI_STRUCT *pD, ACR_PI_STRUCT *pQ,sint16 Udc10)
     m_tempS32 = pD->ACR_PidOut + m_UdFeed;
  //   if(Udc10>17532)//20211213在必控供电测试时注释掉
  //   {
- //   m_tempS32 = (sint32)(((sint64)m_tempS32 << 14) / Udc10);         //增加过压限幅；魏旭来 20240821重新核对标幺值增加，主要功能为SVPWM函数输入标幺的电压
+    m_tempS32 = (sint32)(((sint64)m_tempS32 << 14) / Udc10);         //增加过压限幅；魏旭来 20240821重新核对标幺值增加，主要功能为SVPWM函数输入标幺的电压
  //   } 20240425取消魏旭来
 
 //    m_tempS32 = (sint32)(((sint64)m_tempS32*k_Q14)>>14);//20240429增加D轴饱和比例，
@@ -848,7 +881,7 @@ void FeedforwardACR(ACR_PI_STRUCT *pD, ACR_PI_STRUCT *pQ,sint16 Udc10)
 //      k_Q14 = 16384;
 //    }
 
- //   m_tempS32 = (sint32)(((sint64)m_tempS32 << 14) / Udc10);       //20211213在必空供电测试增加 20240425取消魏旭来 20240821重新核对标幺值增加，主要功能为SVPWM函数输入标幺的电压
+    m_tempS32 = (sint32)(((sint64)m_tempS32 << 14) / Udc10);       //20211213在必空供电测试增加 20240425取消魏旭来 20240821重新核对标幺值增加，主要功能为SVPWM函数输入标幺的电压
 
     if(m_tempS32 > pQ->ACR_OutMax)
     {

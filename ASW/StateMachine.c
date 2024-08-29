@@ -96,22 +96,24 @@ void Init(void)
             InitMotorParam(2);     // 使用电机2，3.2kW电机
 //            InitDriverParam(1);    //
             IF_CURRENT = 4;
-            g_AcrKp = 12;          //
-            g_AcrKi = 7243;         //
+            g_AcrKp = 25;          //800Hz带宽
+            g_AcrKi = 12801;         //
 
             g_WDKp = 18;            //Q4格式
             g_WDKi = 650 ;          //Q17格式
 
-            g_PllKp = 10048;
-            g_PllKi = 16;
+            g_PllKp = 10053;
+            g_PllKi = 31;
 
-            g_SMO_F = 7584;
-            g_SMO_G = 2600;
+            g_SMO_F = 7756;
+            g_SMO_G = 1905;
 
-            g_AsrKp_Sensorless = 12;        //IQ19 原28 20211213改为18    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
-            g_AsrKi_Sensorless = 20;        //IQ19 原52 20211213改为30
+            g_AsrKp_Sensorless = 28;        //IQ19 原28 20211213改为18    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
+            g_AsrKi_Sensorless = 52;        //IQ19 原52 20211213改为30
 
             g_SpeedSlope_close = 4500;
+
+            g_AngleDiff = -4000;
 
 //            if(Read_eprom_flag==0)          //硬线模式下，不允许存储电机编码
 //            {
@@ -161,11 +163,11 @@ void Init(void)
             InitMotorParam(1);     // 使用电机1，2kW电
  //           InitDriverParam(1);    //
             IF_CURRENT = 3;
-            g_AcrKp = 36;
-            g_AcrKi = 1600;
+            g_AcrKp = 32;
+            g_AcrKi = 12832;
 
-            g_SMO_F = 7814;
-            g_SMO_G = 1638;
+            g_SMO_F = 7798;
+            g_SMO_G = 1122;
 
             g_PllKp = 10048;
             g_PllKi = 16;
@@ -173,10 +175,10 @@ void Init(void)
             g_WDKp = 18 ;           //Q4格式
             g_WDKi = 650 ;          //Q17格式
 
-            g_AsrKp_Sensorless = 76;        //IQ19 原28 20211213改为18    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
-            g_AsrKi_Sensorless = 30;        //IQ19 原52 20211213改为30
+            g_AsrKp_Sensorless = 28;        //IQ19 原28 20211213改为18    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
+            g_AsrKi_Sensorless = 52;        //IQ19 原52 20211213改为30
 
-            g_SpeedSlope_close = 2500;
+            g_SpeedSlope_close = 4500;
 
 //            Motor_Number_First = Motor_Number;      //上电后收第一次电机编号
 //            write_e2prom(0xFFF0);

@@ -335,8 +335,8 @@ interrupt void MainISR(void)
     static uint32 dz_speed_cnt = 0;
     GetADC_IsSampVal(&AdcSampVal);                                     //ADC读取电流值
     AdcSampVal.VdcMeas = (sint16)((((sint32)(AdcSampVal.ADC_270vRead)) * g_k_HV_Smp2PU) >> 10);  //已标幺，,电压标幺值标定为IQ14格式
-    AdcSampVal.VdcMeas = 16383;
-    Vdc_Over_Sqrt_Three = (sint16)(((sint32)AdcSampVal.VdcMeas * 9459)>>14);//((1/squrt(3)))*16384 = 8513;
+//    AdcSampVal.VdcMeas = 16383;
+    Vdc_Over_Sqrt_Three = (sint16)(((sint32)AdcSampVal.VdcMeas * 9459)>>14);//((1/squrt(3)))*16384 = 9459;
     Vdc_Over_Sqrt_ThreeLim = (sint16)(((sint32)Vdc_Over_Sqrt_Three*14746)>>14);//0.9
 
     // 判断是否进行电流零漂处理
@@ -360,8 +360,8 @@ interrupt void MainISR(void)
         SMO.Smo_F = ProtocalParRev422.SMOF;
         SMO.Smo_G = ProtocalParRev422.SMOG;
         SMO.Smo_Ksw = ProtocalParRev422.SMOKSW;
-        SMO.SmoVol_fc = ProtocalParRev422.Volfc;
-//        g_AngleDiff = ProtocalParRev422.Volfc;
+//        SMO.SmoVol_fc = ProtocalParRev422.Volfc;
+        g_AngleDiff = ProtocalParRev422.Volfc;
         IF_CURRENT = ProtocalParRev422.StartIF;
  //       g_AngleDiff = ProtocalParRev422.StartIF;
 
@@ -487,7 +487,7 @@ interrupt void Timer1msISR(void)
         AsrPI.Speed_Ref = 0;
         IFtoSMO_Switch = 0;
         GlobleFlag.b_ClrParamEn = 0;
-        g_AngleDiff = 0;   //刘伟20240419增加   为解决故障停机后会启动失败
+  //      g_AngleDiff = 0;   //刘伟20240419增加   为解决故障停机后会启动失败
         POWER_LIM_FLAG = 0;//刘伟20240419增加   当故障停机前处于限功率时，故障停机后启动加速度会变成1000
     }
 
@@ -1200,13 +1200,7 @@ void Read_adc(void)
     static uint16 idc_zero_sum = 0;
     static uint16 idc_zero = 0;
 
-    //增加其余模拟量采集上传   刘伟2024
-//    udc0 = (sint16)(((sint32)(AdcSampVal.ADC_270vRead)*49)>>9);
-//    Udc_up = Udc_up + ((udc0-Udc_up+16)>>5);
-//    UDC_Temp = Udc_up;              //上传值
-
     udc0 = (sint16)(((sint32)(AdcSampVal.ADC_270vRead)*71)>>9);   //---49----317A原始
-//   udc0 = 270;
     static sint16 Udc1_cnt =0;
     static sint16 Udc1_sum =0;
     if(Udc1_cnt < 16)
@@ -1220,23 +1214,6 @@ void Read_adc(void)
         Udc1_sum = 0;
     }
     UDC_Temp = Udc_up;              //上传值
-    //20210929增加10V欠压保护
-    if(Udc_up<10)
-    {
-        UDC_Low_Protect++;
-    }
-    else
-    {
-        UDC_Low_Protect = 0;
-    }
-
-    if(UDC_Low_Protect>=2000)
-    {
-        UDC_Low_Protect = 2000;
-        Udc_up = 270;
-    }
-    else
-    {}
 
     if(idc_zero_flag==0)
     {
@@ -1488,6 +1465,7 @@ void speed_set(void)
  //   if(Udc_up>280)
  //   {
         ACPower_Temp = Udc_up*Idc_up;               //运行功率计算
+//    ACPower_Temp = 270*Idc_up;               //运行功率计算
  //   }else
  //   {
  //       ACPower_Temp = StateTest.HighVolt270*Idc_up;//运行功率计算
@@ -1716,7 +1694,7 @@ void Adc_Calibration0(void)
     y1 = (_iq)(zeroA_Sum>>7);
     y2 = (_iq)(zeroB_Sum>>7);
     Adc_k = _IQdiv(1, (y2 - y1));
-//    Adc_c = (uint16)(_IQmpy(Adc_k, y1*1365));
+    Adc_c = (uint16)(_IQmpy(Adc_k, y1*1365));
 
 }
 
@@ -1726,7 +1704,7 @@ uint16 Adc_Calibration(uint16 adc_value)
     static _iq adc_digital0,cal_value = 0;
     static uint16 real_value = 0;
     adc_digital0 = (_iq)adc_value;
-//    cal_value = _IQmpy(Adc_k,adc_digital0*1365);
+    cal_value = _IQmpy(Adc_k,adc_digital0*1365);
     if((cal_value + 1365) <= Adc_c)   //刘伟20240419   防止采样值接近0时，产生的real_value数据翻转
     {
         cal_value = Adc_c-1365;

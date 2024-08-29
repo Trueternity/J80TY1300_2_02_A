@@ -71,10 +71,10 @@ const MotorPara c_MotorParam2 =
     1,                         // MT_ResistRadixPoint: 电阻精度小数点后1位(0 1 2 3:  默认=1)
     4672,                       // MT_StatResist: 电机电阻 412mΩ(默认0.1mΩ)
     1,                         // MT_InductRadixPoint: 电感精度小数点后1位(0 1 2 3:  默认=1)
-    6300,                      // MT_StatInductD： 电机直轴电感0.88mHuH(默认0.1uH)
-    6300,                      // MT_StatInductQ： 电机交轴电感uH(默认0.1uH)
+    8600,                      // MT_StatInductD： 电机直轴电感0.88mHuH(默认0.1uH)
+    8600,                      // MT_StatInductQ： 电机交轴电感uH(默认0.1uH)
     0,                         // MT_Inertia: 电机转动惯量
-    32,                         // MT_Posif: 电机转子磁链: 0.0529Wb (默认 1mWb)  未定
+    47,                         // MT_Posif: 电机转子磁链: 0.04702Wb (默认 1mWb)  未定
 
     0,                         // MT_InitTheta: 电机初始角度 0(电机初始角度 -32768~32767 对应-180°~180°)
 
