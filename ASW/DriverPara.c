@@ -27,6 +27,8 @@ extern const DriverPara *pDRVParam;
 uint16 g_k_HV_Smp2PU    = 0;
 uint16 g_k_LV_Smp2PU    = 0;
 
+uint32 g_k_RIbase_Smp2PU    = 0;
+
 // 在ACR.c中引用
 
 sint16 g_UqMax  = 0;      //q轴输出电压最大值（IQ14）
@@ -186,6 +188,8 @@ boolean InitDriverParam(uint16 DriverSN)
         g_k_HV_Smp2PU    = (uint16)(((uint32)3000 << 12) / p->OEM_RHVAdcVolt);    // IQ10
         // 低压传感器电压采样值与标幺值换算系数：该系数为IQ10，电压定标为IQ14
         g_k_LV_Smp2PU    = (uint16)(((uint32)3000 << 12) / p->OEM_RLVAdcVolt);    // IQ10
+
+        g_k_RIbase_Smp2PU = (((uint32)pMTParam->MT_StatResist*I_BASE_I_BASE_3)/20000);//
 
         // m_UdMaxDisplay表示真实的UdMax=52.9V UdMax = We*Iq*Lq
         m_UdMaxDisplay = (uint32)((pMTParam->MT_RateSpd/1000) *

@@ -105,6 +105,7 @@ extern sint16 g_AsrOutMax;  //速度环输出电流最大值（IQ13）
 extern sint16 g_AsrOutMin;  //速度环输出电流最小值（IQ13）
 extern sint32 g_AsrIntgMax;  //速度环误差积分上限值（IQ14）
 extern sint32 g_AsrIntgMin;  //速度环误差积分下限值（IQ14）
+extern uint32 g_k_RIbase_Smp2PU;
 
 //ADC采样
 boolean AdcInitDiag;
@@ -142,6 +143,7 @@ int16 UDC_Temp = 0;
 uint16 UDC_Low_Protect = 0;
 sint16 Vdc_Over_Sqrt_Three = 0;
 sint16 Vdc_Over_Sqrt_ThreeLim = 0;
+uint16 in_1 = 0,in_2 = 0,in_3;
 
 /********************************/
 
@@ -195,7 +197,7 @@ void main(void)
     Initpwm(1000,210,TRUE);
     DisablePWM();
 //驱动器参数初始化20240821增加
-    InitDriverParam(1);    //
+//    InitDriverParam(1);    //
 
 //    EvaRegs.EVAIMRA.bit.PDPINTA = 1;    //使能功率驱动保护中断
 //    EvaRegs.EVAIFRA.bit.PDPINTA = 1;    //复位功率驱动保护标志位
@@ -361,7 +363,7 @@ interrupt void MainISR(void)
         SMO.Smo_G = ProtocalParRev422.SMOG;
         SMO.Smo_Ksw = ProtocalParRev422.SMOKSW;
 //        SMO.SmoVol_fc = ProtocalParRev422.Volfc;
-        g_AngleDiff = ProtocalParRev422.Volfc;
+ //       g_AngleDiff = ProtocalParRev422.Volfc;
         IF_CURRENT = ProtocalParRev422.StartIF;
  //       g_AngleDiff = ProtocalParRev422.StartIF;
 
@@ -668,6 +670,8 @@ void run_alarm_1(void)//100us
 }
 void run_alarm_2(void)  //1ms
 {
+
+
 //串口控制
     if(RS422_FLAG==1)
     {
@@ -850,23 +854,31 @@ void run_alarm_2(void)  //1ms
          idc_flag_gj = 0;
      }
 ////***************************堵转//失步保护******************************//
-//     if((Idc_up < 3) && (PLL.PllESpeed_M >= 6000))
-//     {
-//        if(idc_flag_gj001<2000)
-//        {
-//            idc_flag_gj001++;
-//        }
-//        else
-//        {
-//            idc_flag_gj001 = 0;
-//            errors2 |= 0x0001;     //母线过流告警
-//        }
-//
-//     }
-//     else
-//     {
-//         idc_flag_gj001 = 0;
-//     }
+
+     in_1 = (((uint32)Is.Alpha*Is.Alpha)>>13)+(((uint32)Is.Beta*Is.Beta)>>13);
+     in_2 = (((uint32)in_1*g_k_RIbase_Smp2PU*5)>>13);
+     in_3 = ((uint32)ACPower*307)>>10;
+
+     if((in_2 > in_3)&&(TRUE == GlobleFlag.b_RunFOC))
+     {
+        if(idc_flag_gj001<5000)
+        {
+            idc_flag_gj001++;
+        }
+        else
+        {
+            idc_flag_gj001 = 0;
+            errors2 |= 0x0001;     //母线过流告警
+        }
+
+     }
+     else
+     {
+         if(idc_flag_gj001>1)
+             idc_flag_gj001--;
+         else
+             idc_flag_gj001 = 0;
+     }
 
      //电机温度保护
      if(temp_motor_up>150)

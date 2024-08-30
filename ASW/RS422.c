@@ -41,6 +41,12 @@ extern sint16 g_AsrOutMax;
 extern uint16 g_k_Curr_SmpToPU; //电流采样转化为标幺的系数
 extern uint16 POWER_LIM_FLAG;
 extern sint16 test0003;
+extern sint16 test0004;
+//extern uint16 in_1;
+//extern uint16 in_2;
+//extern uint32 g_k_RIbase_Smp2PU;
+//extern sint16 ACPower;
+//extern uint16 SmoVS_temp;
 //uint16 CRCDataH = 0;
 #if DEBUG_EN
 uint16 ReadWriteFlag = 0;
@@ -292,6 +298,9 @@ void SendHost_Data(Tx_Data *Data)
             SendArray[53] =   AcrPI_Q.I_Fdb & 0x00FF;
             SendArray[54] = ((g_AngleDiff)>>8) & 0x00FF;
             SendArray[55] =   g_AngleDiff & 0x00FF;
+//            SendArray[54] = ((g_k_RIbase_Smp2PU)>>8) & 0x00FF;
+//            SendArray[55] =   g_k_RIbase_Smp2PU & 0x00FF;
+
 
 //                        SendArray[42] = ((AcrPI_Q.ACR_IntgErr)>>8) & 0x00FF;
 //                        SendArray[43] =   AcrPI_Q.ACR_IntgErr & 0x00FF;

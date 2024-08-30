@@ -22,8 +22,10 @@
 #include "SMO.h"
 #include "Math_func.h"
 
-//sint16 tempSmoVol_a = 0;
+//uint16 SmoVS_temp = 0;
 //extern uint16 LowVolFlag;
+sint16 test0003 = 0;
+sint16 test0004 = 0;
 
 //符号函数sign，输出Q14
 sint16 SignFcn(sint16 data)
@@ -127,7 +129,7 @@ void PllCalc(PLL_STRUCT *p)
     PLL_Uab = (sint16)(  (- (sint32)p->SmoEUalpha * (sint32)Cos(p->PllTheta)
                           - (sint32)p->SmoEUbeta  * (sint32)Sin(p->PllTheta))
                           / Norm(p->SmoEUalpha,p->SmoEUbeta) );
-    
+
 //TODO
 //---------------------------------------------------------------------
 //------PID计算积分项输出------------------------------------------------

@@ -72,9 +72,10 @@ extern uint16 RevArray4[RECORDLENTH];
 extern uint16 RevArray5[RECORDLENTH];
 extern uint16 RevArray6[RECORDLENTH];
 extern uint16 ReadWriteFlag;
+//extern uint16 SmoVS_temp;
 //static uint16 RecordCnt = 0;
 //static uint16 RecordNum = 0;
-sint16 test0003 = 0;;
+
 
 /***********************************************************************
 * 函 数 名   : Calc_ACR_PI()
@@ -459,6 +460,7 @@ void StartSensorless(void)
     static uint16 m_sector_cnt = 0;
     static sint16 FW_angle_rad = 0;
     sint32 In1_2= 0, In2_2= 0;
+    sint16 Id_Ref_Temp = 0;
 
     g_ACRCNT ++;    // 电流环计算次数
 
@@ -754,31 +756,42 @@ void StartSensorless(void)
             StartASR(PLL.PllESpeed_M, AcrPI_Q.ACR_Satu_Flg);
 
 //*****************************2024年8月24日增加弱磁控制算法***************************************//
-//            PID_fw.WD_Fdb = Norm(AcrPI_D.ACR_PidOut,AcrPI_Q.ACR_PidOut);
-//            PID_fw.WD_Ref = Vdc_Over_Sqrt_ThreeLim;
-//
-//            CalcWD_PI(&PID_fw);//////需要对弱磁PID进行输出限制，最大限制在0 最小限制在-45°
-//
-//            FW_angle_rad = MATH_PI_OVER_TWO_IQ - PID_fw.WD_PidOut;//
-//
-//            if(AsrPI.ASR_PidOut >= 0)
-//            {
-//                ////速度环输出为Q13格式，Cos计算输出为Q14格式，两者相乘右移14位需要转换为Q13格式                                ;
-//                AcrPI_D.I_Ref = (sint16)(((sint32)Cos((sint16)FW_angle_rad) * AsrPI.ASR_PidOut)>>14);
-//            }
-//            else
-//            {
-//                AcrPI_D.I_Ref = -(sint16)(((sint32)Cos((sint16)FW_angle_rad) * AsrPI.ASR_PidOut)>>14);
-//            }
-//            AcrPI_Q.I_Ref = (sint16)(((sint32)Sin((sint16)FW_angle_rad) * AsrPI.ASR_PidOut)>>14);
+            PID_fw.WD_Fdb = Norm(AcrPI_D.ACR_PidOut,AcrPI_Q.ACR_PidOut);
+            PID_fw.WD_Ref = Vdc_Over_Sqrt_ThreeLim;
 
+            CalcWD_PI(&PID_fw);//////需要对弱磁PID进行输出限制，最大限制在0 最小限制在-45°
+
+            FW_angle_rad = MATH_PI_OVER_TWO_IQ - PID_fw.WD_PidOut;//
+
+            if(AsrPI.ASR_PidOut >= 0)
+            {
+                ////速度环输出为Q13格式，Cos计算输出为Q14格式，两者相乘右移14位需要转换为Q13格式                                ;
+ //               AcrPI_D.I_Ref = (sint16)(((sint32)Cos((sint16)FW_angle_rad) * AsrPI.ASR_PidOut)>>14);
+                Id_Ref_Temp = (sint16)(((sint32)Cos((sint16)FW_angle_rad) * AsrPI.ASR_PidOut)>>14);
+            }
+            else
+            {
+//                AcrPI_D.I_Ref = -(sint16)(((sint32)Cos((sint16)FW_angle_rad) * AsrPI.ASR_PidOut)>>14);
+                Id_Ref_Temp = (sint16)(((sint32)Cos((sint16)FW_angle_rad) * AsrPI.ASR_PidOut)>>14);
+            }
+
+             if(Abs(Id_Ref_Temp)>=1000)
+             {
+                 AcrPI_D.I_Ref  = -1000;//-1000代表-5.9A
+             }
+             else
+             {
+                 AcrPI_D.I_Ref  = Id_Ref_Temp;
+             }
+            AcrPI_Q.I_Ref = (sint16)(((sint32)Sin((sint16)FW_angle_rad) * AsrPI.ASR_PidOut)>>14);
+//////////////*********************************************************************************////////////////////////////
               //闭环切回到开环测试程序，暂不使用
 //            //根据电机极对数和估算机械转速计算角度步长，使角度步长与电机速度同步，电流给定与闭环同步
 //            Angle_Step = ((sint32)PLL.PllESpeed_M * pMTParam->MT_PolePairs * 28) >> 8;
 
 
-           AcrPI_Q.I_Ref = AsrPI.ASR_PidOut;
-           AcrPI_D.I_Ref = 0;
+//           AcrPI_Q.I_Ref = AsrPI.ASR_PidOut;
+//           AcrPI_D.I_Ref = 0;
         }
         //自动切换程序
         if ((Abs(AsrPI.Speed_Ramp - PLL.PllESpeed_M) < 50)
@@ -1038,11 +1051,11 @@ void RecordAcrControl(uint16 ParNum)
     switch(RecordNum)
     {
     case 1:
-          RevArray[RecordCnt] = SMO.SmoEIalpha;
-          RevArray2[RecordCnt] = SMO.SmoIalpha;
-          RevArray3[RecordCnt] = SMO.SmoEUalpha;
+          RevArray[RecordCnt] = SMO.SmoEUalpha;
+          RevArray2[RecordCnt] = SMO.SmoEUbeta;
+          RevArray3[RecordCnt] = SMO.SmoEZalpha;
           RevArray4[RecordCnt] = SMO.SmoUalpha;
-          RevArray5[RecordCnt] = SMO.SmoEUbeta;
+          RevArray5[RecordCnt] = SMO.SmoUbeta;
           RevArray6[RecordCnt] = PLL.PllEThetaOut;
           RecordCnt++;
         break;

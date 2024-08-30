@@ -22,6 +22,9 @@
 
 #include "Platform_Types.h"
 
+
+#define  I_BASE_I_BASE_3  (7500)
+
 typedef struct DriverParam_DEF {
 uint16 OEM_DriverSN;          // Çý¶¯Æ÷ÐÍºÅ
 

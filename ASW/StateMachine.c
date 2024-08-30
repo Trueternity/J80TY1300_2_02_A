@@ -94,7 +94,7 @@ void Init(void)
         {
             motor_flag = 1;
             InitMotorParam(2);     // 使用电机2，3.2kW电机
-//            InitDriverParam(1);    //
+            InitDriverParam(1);    //
             IF_CURRENT = 4;
             g_AcrKp = 25;          //800Hz带宽
             g_AcrKi = 12801;         //
@@ -125,7 +125,7 @@ void Init(void)
         {
             motor_flag = 1;
             InitMotorParam(3);     // 使用电机3，4kW电机
-//           InitDriverParam(2);    //
+            InitDriverParam(1);    //
             IF_CURRENT = 8;
      //       g_AcrKp = 36;         // IQ5 参数位4kW电机参数
      //       g_AcrKi = 1300;       // IQ5 参数位4kW电机参数
@@ -149,6 +149,8 @@ void Init(void)
 
             g_AsrKp_Sensorless = 76;        //IQ19 原28 20211213改为18    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
             g_AsrKi_Sensorless = 30;        //IQ19 原52 20211213改为30
+
+            g_AngleDiff = -4000;
 //            Motor_Number_First = Motor_Number;      //上电后收第一次电机编号
 //            write_e2prom(0xFFF0);
 //            if(Read_eprom_flag==0)
@@ -161,7 +163,7 @@ void Init(void)
         {
             motor_flag = 1;
             InitMotorParam(1);     // 使用电机1，2kW电
- //           InitDriverParam(1);    //
+            InitDriverParam(1);    //
             IF_CURRENT = 3;
             g_AcrKp = 32;
             g_AcrKi = 12832;
@@ -169,16 +171,18 @@ void Init(void)
             g_SMO_F = 7798;
             g_SMO_G = 1122;
 
-            g_PllKp = 10048;
-            g_PllKi = 16;
+            g_PllKp = 10053;
+            g_PllKi = 100;
 
             g_WDKp = 18 ;           //Q4格式
             g_WDKi = 650 ;          //Q17格式
 
-            g_AsrKp_Sensorless = 28;        //IQ19 原28 20211213改为18    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
-            g_AsrKi_Sensorless = 52;        //IQ19 原52 20211213改为30
+            g_AsrKp_Sensorless = 15;        //IQ19 原28 20211213改为18    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
+            g_AsrKi_Sensorless = 30;        //IQ19 原52 20211213改为30
 
             g_SpeedSlope_close = 4500;
+
+            g_AngleDiff = -4000;
 
 //            Motor_Number_First = Motor_Number;      //上电后收第一次电机编号
 //            write_e2prom(0xFFF0);
