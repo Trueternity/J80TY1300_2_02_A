@@ -143,7 +143,7 @@ int16 UDC_Temp = 0;
 uint16 UDC_Low_Protect = 0;
 sint16 Vdc_Over_Sqrt_Three = 0;
 sint16 Vdc_Over_Sqrt_ThreeLim = 0;
-uint16 in_1 = 0,in_2 = 0,in_3;
+uint16 in_1 = 0,in_2 = 0,in_3 = 0;
 
 /********************************/
 
@@ -490,6 +490,7 @@ interrupt void Timer1msISR(void)
         IFtoSMO_Switch = 0;
         GlobleFlag.b_ClrParamEn = 0;
   //      g_AngleDiff = 0;   //刘伟20240419增加   为解决故障停机后会启动失败
+        idc_flag_gj001 = 0;
         POWER_LIM_FLAG = 0;//刘伟20240419增加   当故障停机前处于限功率时，故障停机后启动加速度会变成1000
     }
 
@@ -859,7 +860,7 @@ void run_alarm_2(void)  //1ms
      in_2 = (((uint32)in_1*g_k_RIbase_Smp2PU*5)>>13);
      in_3 = ((uint32)ACPower*307)>>10;
 
-     if((in_2 > in_3)&&(TRUE == GlobleFlag.b_RunFOC))
+     if((in_2 >= in_3)&&(TRUE == GlobleFlag.b_RunFOC))
      {
         if(idc_flag_gj001<5000)
         {
@@ -868,7 +869,9 @@ void run_alarm_2(void)  //1ms
         else
         {
             idc_flag_gj001 = 0;
-            errors2 |= 0x0001;     //母线过流告警
+            errors1 |= 0x0002;      //周期BIT故障
+            errors1 |= 0x0020;      //堵转故障
+            run_selfstop();
         }
 
      }

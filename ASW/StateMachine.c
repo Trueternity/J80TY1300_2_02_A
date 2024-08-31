@@ -133,22 +133,22 @@ void Init(void)
 //            g_AcrKp = 19;         // IQ5n  参数位4kW电机参数 19
 //            g_AcrKi = 6627;       // IQ5 参数位4kW电机参数  6627
 
-              g_AcrKp = 32;         // IQ5n  参数位4kW电机参数 19
-              g_AcrKi = 1000;       // IQ5 参数位4kW电机参数  6627
+              g_AcrKp = 29;         // IQ5n  参数位4kW电机参数 19
+              g_AcrKi = 7618;       // IQ5 参数位4kW电机参数  6627
 
             g_WDKp = 18 ;           //Q4格式
             g_WDKi = 650 ;          //Q17格式
 
-            g_PllKp = 10048;//20240426对锁相环参数进行分离并且由原1000 10 改为1200 40 1500 40
-            g_PllKi = 16;
+            g_PllKp = 10053;//20240426对锁相环参数进行分离并且由原1000 10 改为1200 40 1500 40
+            g_PllKi = 100;
 
-            g_SMO_F = 7705;
-            g_SMO_G = 2112;
+            g_SMO_F = 7901;
+            g_SMO_G = 1261;
 
-            g_SpeedSlope_close = 9000;
+            g_SpeedSlope_close = 4500;
 
-            g_AsrKp_Sensorless = 76;        //IQ19 原28 20211213改为18    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
-            g_AsrKi_Sensorless = 30;        //IQ19 原52 20211213改为30
+            g_AsrKp_Sensorless = 36;        //IQ19 原28 20211213改为18    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
+            g_AsrKi_Sensorless = 59;        //IQ19 原52 20211213改为30
 
             g_AngleDiff = -4000;
 //            Motor_Number_First = Motor_Number;      //上电后收第一次电机编号
