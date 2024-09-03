@@ -144,6 +144,7 @@ uint16 UDC_Low_Protect = 0;
 sint16 Vdc_Over_Sqrt_Three = 0;
 sint16 Vdc_Over_Sqrt_ThreeLim = 0;
 uint16 in_1 = 0,in_2 = 0,in_3 = 0;
+sint16 IabcProLim = 175;//相电流保护初始值为35A
 
 /********************************/
 
@@ -615,7 +616,7 @@ void run_alarm_1(void)//100us
         }
     }
     //相电流过流
-    if((Abs(iau0)>175)||(Abs(ibu0)>175)||(Abs(icu0)>175))       //46A //25A//30//35
+    if((Abs(iau0)>IabcProLim)||(Abs(ibu0)>IabcProLim)||(Abs(icu0)>IabcProLim))       //46A //25A//30//35
     {
 
         if(iac_stop_cnt<2)

@@ -298,12 +298,12 @@ void SendHost_Data(Tx_Data *Data)
 //            SendArray[51] =   AcrPI_Q.I_Ref & 0x00FF;
 //            SendArray[52] = ((AcrPI_Q.I_Fdb)>>8) & 0x00FF;
 //            SendArray[53] =   AcrPI_Q.I_Fdb & 0x00FF;
-                        SendArray[50] = ((in_2)>>8) & 0x00FF;
-                        SendArray[51] =   in_2 & 0x00FF;
-                        SendArray[52] = ((in_3)>>8) & 0x00FF;
-                        SendArray[53] =   in_3 & 0x00FF;
-            SendArray[54] = ((idc_flag_gj001)>>8) & 0x00FF;
-            SendArray[55] =   idc_flag_gj001 & 0x00FF;
+              SendArray[50] = ((in_2)>>8) & 0x00FF;
+              SendArray[51] =   in_2 & 0x00FF;
+              SendArray[52] = ((in_3)>>8) & 0x00FF;
+              SendArray[53] =   in_3 & 0x00FF;
+              SendArray[54] = ((g_AngleDiff)>>8) & 0x00FF;
+              SendArray[55] =   g_AngleDiff & 0x00FF;
 //            SendArray[54] = ((g_k_RIbase_Smp2PU)>>8) & 0x00FF;
 //            SendArray[55] =   g_k_RIbase_Smp2PU & 0x00FF;
 

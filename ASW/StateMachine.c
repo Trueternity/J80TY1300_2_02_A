@@ -19,6 +19,9 @@
 #include "GPIO.h"
 // 在DriverPara.c中定义
 extern sint16 ACPowerLim;
+extern sint16 IabcProLim;//相电流保护初始值为35A
+extern sint16 g_AsrOutMax;  //速度环输出电流最大值（IQ13）
+extern sint16 g_AsrOutMin;  //速度环输出电流最小值（IQ13）
 extern write_e2prom(Uint16 start_addr_w);
 extern read_e2prom(Uint16 start_addr_r);
 GLOBALFLAG_STRUCT GlobleFlag = GLOBALFLAG_STRUCT_DEFULT;
@@ -96,6 +99,12 @@ void Init(void)
             InitMotorParam(2);     // 使用电机2，3.2kW电机
             InitDriverParam(1);    //
             IF_CURRENT = 4;
+
+            IabcProLim = 188;//3.2Kw电机相电流峰值为25A，按照1.5倍保护，设置为37.5A
+
+            g_AsrOutMax = 4508;//3.2Kw电机相电流峰值为25A，按照1.1倍过载设置峰值限制为27.5A
+            g_AsrOutMin = -g_AsrOutMax;//IQ13
+
             g_AcrKp = 25;          //800Hz带宽
             g_AcrKi = 12801;         //
 
@@ -127,14 +136,16 @@ void Init(void)
             InitMotorParam(3);     // 使用电机3，4kW电机
             InitDriverParam(1);    //
             IF_CURRENT = 8;
-     //       g_AcrKp = 36;         // IQ5 参数位4kW电机参数
-     //       g_AcrKi = 1300;       // IQ5 参数位4kW电机参数
 
-//            g_AcrKp = 19;         // IQ5n  参数位4kW电机参数 19
-//            g_AcrKi = 6627;       // IQ5 参数位4kW电机参数  6627
+            IabcProLim = 233;//4Kw电机相电流峰值为31A，按照1.5倍保护，设置为46.5A
 
-              g_AcrKp = 29;         // IQ5n  参数位4kW电机参数 19
-              g_AcrKi = 7618;       // IQ5 参数位4kW电机参数  6627
+            g_AsrOutMax = 5590;//4Kw电机相电流峰值为31A，按照1.1倍过载设置峰值限制为34.1A
+            g_AsrOutMin = -g_AsrOutMax;//IQ13
+
+//              g_AcrKp = 29;         // 林泉电机P参数
+//              g_AcrKi = 7618;       // 林泉电机I参数
+                g_AcrKp = 16;         //新航电机P参数
+                g_AcrKi = 5167;       //新航电机I参数
 
             g_WDKp = 18 ;           //Q4格式
             g_WDKi = 650 ;          //Q17格式
@@ -142,13 +153,18 @@ void Init(void)
             g_PllKp = 10053;//20240426对锁相环参数进行分离并且由原1000 10 改为1200 40 1500 40
             g_PllKi = 100;
 
-            g_SMO_F = 7901;
-            g_SMO_G = 1261;
+//            g_SMO_F = 7901;//林泉电机
+//            g_SMO_G = 1261;//林泉电机
+                g_SMO_F = 7882;//新航电机
+                g_SMO_G = 2187;//新航电机
+
 
             g_SpeedSlope_close = 4500;
 
-            g_AsrKp_Sensorless = 36;        //IQ19 原28 20211213改为18    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
-            g_AsrKi_Sensorless = 59;        //IQ19 原52 20211213改为30
+//            g_AsrKp_Sensorless = 36;        //林泉电机
+//            g_AsrKi_Sensorless = 59;        //林泉电机
+                g_AsrKp_Sensorless = 28;        //新航电机
+                g_AsrKi_Sensorless = 45;        //新航电机
 
             g_AngleDiff = -4000;
 //            Motor_Number_First = Motor_Number;      //上电后收第一次电机编号
@@ -165,11 +181,21 @@ void Init(void)
             InitMotorParam(1);     // 使用电机1，2kW电
             InitDriverParam(1);    //
             IF_CURRENT = 3;
-            g_AcrKp = 32;
-            g_AcrKi = 12832;
 
-            g_SMO_F = 7798;
-            g_SMO_G = 1122;
+            IabcProLim = 125;//2Kw电机相电流峰值为16A，按照1.5倍保护，设置为24A
+
+            g_AsrOutMax = 2885;//2Kw电机相电流峰值为16A，按照1.1倍过载设置峰值限制为17.6A
+            g_AsrOutMin = -g_AsrOutMax;//IQ13
+
+            g_AcrKp = 32;//新航电机
+            g_AcrKi = 12832;//新航电机
+//                        g_AcrKp = 33;//林泉电机
+//                        g_AcrKi = 10953;//林泉电机
+
+            g_SMO_F = 7798;//新航电机
+            g_SMO_G = 1122;//新航电机
+//                        g_SMO_F = 7861;//林泉电机
+//                        g_SMO_G = 1472;//林泉电机
 
             g_PllKp = 10053;
             g_PllKi = 100;
