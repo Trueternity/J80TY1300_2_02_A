@@ -116,6 +116,7 @@ void Init(void)
 
             g_SMO_F = 7756;
             g_SMO_G = 1905;
+            g_SMO_Ksw = 8800;
 
             g_AsrKp_Sensorless = 28;        //IQ19 原28 20211213改为18    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
             g_AsrKi_Sensorless = 58;        //IQ19 原52 20211213改为30
@@ -157,6 +158,7 @@ void Init(void)
 //            g_SMO_G = 1261;//林泉电机
                 g_SMO_F = 7882;//新航电机
                 g_SMO_G = 2187;//新航电机
+                g_SMO_Ksw = 8800;
 
 
             g_SpeedSlope_close = 4500;
@@ -194,6 +196,7 @@ void Init(void)
 
             g_SMO_F = 7798;//新航电机
             g_SMO_G = 1122;//新航电机
+            g_SMO_Ksw = 11468;//0.7
 //                        g_SMO_F = 7861;//林泉电机
 //                        g_SMO_G = 1472;//林泉电机
 

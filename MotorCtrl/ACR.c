@@ -1051,12 +1051,12 @@ void RecordAcrControl(uint16 ParNum)
     switch(RecordNum)
     {
     case 1:
-          RevArray[RecordCnt] = SMO.SmoEUalpha;
-          RevArray2[RecordCnt] = SMO.SmoEUbeta;
-          RevArray3[RecordCnt] = SMO.SmoEZalpha;
-          RevArray4[RecordCnt] = SMO.SmoUalpha;
-          RevArray5[RecordCnt] = SMO.SmoUbeta;
-          RevArray6[RecordCnt] = PLL.PllEThetaOut;
+          RevArray[RecordCnt] = SMO.SmoEIalpha;
+          RevArray2[RecordCnt] = SMO.SmoEIbeta;
+          RevArray3[RecordCnt] = SMO.SmoIalpha;
+          RevArray4[RecordCnt] = SMO.SmoIbeta;
+          RevArray5[RecordCnt] = SMO.SmoEUalpha;
+          RevArray6[RecordCnt] = SMO.SmoEUbeta;
           RecordCnt++;
         break;
     case 2:

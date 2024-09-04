@@ -65,6 +65,7 @@ sint16 g_WDKi = 0;       //特别注意Ki为IQ13  范围-4 to +4
 
 sint16 g_SMO_F = 0;
 sint16 g_SMO_G = 0;
+sint16 g_SMO_Ksw = 0;
 
 uint16 Flash_Flag = 0;
 
