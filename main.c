@@ -42,6 +42,16 @@
 //***************************************************************************
 #define JM71180_CS GpioDataRegs.GPFDAT.bit.GPIOF3
 
+#define DRIVER_POWER_ENABLE GpioDataRegs.GPASET.bit.GPIOA10 = 1
+#define DRIVER_POWER_DISABLE GpioDataRegs.GPACLEAR.bit.GPIOA10 = 1
+#define HARD_CONTROL_SIGNAL GpioDataRegs.GPADAT.bit.GPIOA9
+
+#define BIT_SET(var, bitPosition) ((var) |= (1 << (bitPosition)))
+#define BIT_CLEAR(var, bitPosition) ((var) &= (1 << (bitPosition)))
+
+void externalInterruptInit();
+interrupt void externalInterruptIsr();
+
 #include "GlobalVarible.h"
 #include <Platform_Types.h>
 #include <RS422.h>
@@ -106,7 +116,7 @@ extern sint16 g_AsrOutMin;  //速度环输出电流最小值（IQ13）
 extern sint32 g_AsrIntgMax;  //速度环误差积分上限值（IQ14）
 extern sint32 g_AsrIntgMin;  //速度环误差积分下限值（IQ14）
 extern uint32 g_k_RIbase_Smp2PU;
-
+extern sint16 test0003;
 //ADC采样
 boolean AdcInitDiag;
 sint16 s_count = 0;
@@ -118,6 +128,7 @@ uint16 temp_m_flag2 = 0;
 uint16 temp_c_flag = 0;
 uint16 idc_flag_gj = 0;
 uint16 idc_flag_gj001 = 0;//
+uint16 idc_flag_gj002 = 0;//
 uint16 idc_flag_stop = 0;
 uint16 udc_flag1 = 0;
 uint16 udc_flag2 = 0;
@@ -140,11 +151,11 @@ sint16 ACPowerLim = 0;
 sint16 SpeedRef_Temp = 0;
 uint16 POWER_LIM_FLAG = 0;//限功率运行标志
 int16 UDC_Temp = 0;
-uint16 UDC_Low_Protect = 0;
 sint16 Vdc_Over_Sqrt_Three = 0;
 sint16 Vdc_Over_Sqrt_ThreeLim = 0;
-uint16 in_1 = 0,in_2 = 0,in_3 = 0;
+uint16 in_1 = 0,in_2 = 0,in_3 = 0,in_4 = 0;
 sint16 IabcProLim = 175;//相电流保护初始值为35A
+sint16 Is_Lim = 3145;
 
 /********************************/
 
@@ -219,6 +230,7 @@ void main(void)
     Flash_CallbackPtr = 0;                  //关闭FLASH回调函数
     EDIS;
     //GlobleFlag.b_PWMDisEn=0;
+    externalInterruptInit();
     Assign_ISR();
 
     Defult_State();
@@ -252,6 +264,7 @@ void main(void)
     Adc_Calibration0();
 
 
+
    while(1)
    {
        // Standby状态 进行应用层故障检测  何时关闭呢？？？？需要一直判断 故障处理部分考虑？？
@@ -271,7 +284,8 @@ void main(void)
 
               if(AFlag == 0)
               {
-                   GpioDataRegs.GPASET.bit.GPIOA11 = 0;
+//                   GpioDataRegs.GPASET.bit.GPIOA11 = 0;
+                  DRIVER_POWER_DISABLE;
                    AFlag = 1;
                    //写入后，读取，若不成功，则连续操作3次
                    Flash_Write_Flag();
@@ -320,6 +334,41 @@ void Flash_Write_Flag()
     }
 }
 
+void externalInterruptInit() {
+    EALLOW;
+//    GpioMuxRegs.GPEMUX.bit.XINT2_ADCSOC_GPIOE1 = 1;
+//    PieVectTable.XINT2 = &externalInterruptIsr;
+
+    GpioMuxRegs.GPEMUX.bit.XINT1_XBIO_GPIOE0 = 1;
+    PieVectTable.XINT1 = &FaultISR;
+    EDIS;
+
+    XIntruptRegs.XINT1CR.bit.ENABLE = 1;
+    XIntruptRegs.XINT1CR.bit.POLARITY = 0;
+
+//    XIntruptRegs.XINT2CR.bit.ENABLE = 1;
+//    XIntruptRegs.XINT2CR.bit.POLARITY = 0;
+}
+
+interrupt void externalInterruptIsr() {
+//    EvaRegs.COMCONA.bit.FCOMPOE = 0;
+
+    run_selfstop();
+
+    errors1 |= 0x0002;     //周期BIT故障
+    errors1 |= 0x0040;     //严重故障
+    errors2 |= 0x0001;     //母线过流停机
+
+//    BIT_SET(errors2, 0); /* 璁剧疆姣嶇嚎杩囨祦鏁呴殰 */
+//    BIT_SET(errors1, 1); /* 璁剧疆鍛ㄦ湡 BIT 鏁呴殰  */
+//    BIT_SET(errors1, 6); /* 璁剧疆涓ラ噸鏁呴殰 */
+
+    PieCtrlRegs.PIEIER1.bit.INTx5 = 1;
+    PieCtrlRegs.PIEACK.all |= PIEACK_GROUP1;
+
+}
+
+
 /********************************************************************************************
 * 函数名:MainISR
 *
@@ -364,7 +413,7 @@ interrupt void MainISR(void)
         SMO.Smo_G = ProtocalParRev422.SMOG;
         SMO.Smo_Ksw = ProtocalParRev422.SMOKSW;
 //        SMO.SmoVol_fc = ProtocalParRev422.Volfc;
- //       g_AngleDiff = ProtocalParRev422.Volfc;
+        g_AngleDiff = ProtocalParRev422.Volfc;
         IF_CURRENT = ProtocalParRev422.StartIF;
  //       g_AngleDiff = ProtocalParRev422.StartIF;
 
@@ -565,7 +614,8 @@ interrupt void Timer100msISR(void)
 //        }
 //        else
 //        {
-            GpioDataRegs.GPASET.bit.GPIOA11 = 1;  //使能V28_S
+//            GpioDataRegs.GPASET.bit.GPIOA11 = 1;  //使能V28_S
+            DRIVER_POWER_ENABLE;
             GlobleFlag.b_ThetaLocationEn = 0;
 //        }
 //#endif
@@ -576,16 +626,12 @@ interrupt void Timer100msISR(void)
 
 interrupt void FaultISR(void)
 {
-    //20240428刘伟增加
-    EvaRegs.COMCONA.bit.FCOMPOE = 0;    //PWM123456输出高阻态
-    DisablePWM();                // 关闭PWM模块输出
-    g_FaultCNT ++;
-    run_selfstop();
+//    run_selfstop();
+//    errors1 |= 0x0002;       //周期BIT故障位
+//    errors1 |= 0x0040;       //严重故障位
+//    errors2 |= 0x0008;       //相电流过流故障位
     PieCtrlRegs.PIEIER1.bit.INTx4 = 1;
     PieCtrlRegs.PIEACK.all |= PIEACK_GROUP1;
-    errors1 |= 0x0002;       //周期BIT故障位
-    errors1 |= 0x0040;       //严重故障位
-    errors2 |= 0x0008;       //相电流过流故障位
 }
 
 void run_alarm_1(void)//100us
@@ -593,7 +639,7 @@ void run_alarm_1(void)//100us
     static uint16 V28_cnt_O = 0;
     static uint16 V28_cnt_S = 0;
     static uint16 iac_stop_cnt = 0;
-    if(GpioDataRegs.GPEDAT.bit.GPIOE1==0)       //硬线控制
+    if(HARD_CONTROL_SIGNAL==0)       //硬线控制
     {
         if(V28_cnt_O<1000)
         {
@@ -672,8 +718,6 @@ void run_alarm_1(void)//100us
 }
 void run_alarm_2(void)  //1ms
 {
-
-
 //串口控制
     if(RS422_FLAG==1)
     {
@@ -860,10 +904,12 @@ void run_alarm_2(void)  //1ms
      in_1 = (((uint32)Is.Alpha*Is.Alpha)>>13)+(((uint32)Is.Beta*Is.Beta)>>13);
      in_2 = (((uint32)in_1*g_k_RIbase_Smp2PU*5)>>13);
      in_3 = ((uint32)ACPower*307)>>10;
-
-     if((in_2 >= in_3)&&(TRUE == GlobleFlag.b_RunFOC))
-     {
-        if(idc_flag_gj001<5000)
+     in_4 = (((uint32)Is_Lim*Is_Lim)>>13)>>6;//IS达到电流限幅的0.125倍启用失步保护
+     test0003 = in_4;
+    if ((in_2 >= in_3) && (TRUE == GlobleFlag.b_RunFOC) && (in_1>=in_4))
+//    if ((in_2 >= in_3) && (TRUE == GlobleFlag.b_RunFOC))
+    {
+        if (idc_flag_gj001 < 5000)
         {
             idc_flag_gj001++;
         }
@@ -875,14 +921,44 @@ void run_alarm_2(void)  //1ms
             run_selfstop();
         }
 
-     }
-     else
-     {
-         if(idc_flag_gj001>1)
-             idc_flag_gj001--;
-         else
-             idc_flag_gj001 = 0;
-     }
+    }
+    else
+    {
+
+        if (idc_flag_gj001 > 1)
+            idc_flag_gj001--;
+        else
+            idc_flag_gj001 = 0;
+    }
+////***********************************************************////
+////***************************相电流有效值保护******************************//
+
+    in_4 = (((uint32)Is_Lim*Is_Lim)>>13);//IS达到1.2倍额定电流限幅值
+
+    if ((in_1>=in_4) && (TRUE == GlobleFlag.b_RunFOC))
+    {
+        if (idc_flag_gj002 < 5000)
+        {
+            idc_flag_gj002++;
+        }
+        else
+        {
+            idc_flag_gj002 = 0;
+            errors1 |= 0x0002;       //周期BIT故障位
+            errors2 |= 0x0008;       //相电流过流故障位
+            run_selfstop();
+        }
+
+    }
+    else
+    {
+        if (idc_flag_gj002 > 1)
+            idc_flag_gj002--;
+        else
+            idc_flag_gj002 = 0;
+    }
+////***********************************************************////
+
 
      //电机温度保护
      if(temp_motor_up>150)
@@ -941,7 +1017,7 @@ void run_alarm_2(void)  //1ms
          }
      }
      //母线欠过压告警
-     if((Udc_up>=340)&&(Udc_up<450))
+     if((Udc_up>=340)&&(Udc_up<380))
        {
        //    if(udc_flag1<48)
        //    {
@@ -1015,7 +1091,7 @@ void run_alarm_2(void)  //1ms
          temp_m_flag2 = 0;
      }
 
-     if(Udc_up>=450)
+     if(Udc_up>=380)
      {
          if(udc_flag2<48)
          {
@@ -1059,11 +1135,6 @@ void run_alarm_2(void)  //1ms
              errors2 &= 0xFFFD;     //清过压停机故障
          }
 
-         if(UDC_Low_Protect >= 2000)
-         {
-  //           errors1 |= 0x0002; //周期BIT故障
-             errors2 |= 0x0004; //欠压告警
-         }
 
      }else
      {
@@ -1193,7 +1264,7 @@ void run_alarm_2(void)  //1ms
            //清标志;
            if(((errors2&0x0001)==0)&&((errors2&0x0002)==0)&&((errors2&0x0004)==0)&&((errors2&0x0008)==0)&&((errors2&0x020)==0)&&((errors1&0x0020)==0))
            {
-               EvaRegs.COMCONA.bit.FCOMPOE = 1;    //PWM123456由相应的比较逻辑驱动//20240428刘伟增加
+//               EvaRegs.COMCONA.bit.FCOMPOE = 1;    //PWM123456由相应的比较逻辑驱动//20240428刘伟增加
                run_stop_flag = 0;
                run_stop_cnt = 0;           //故障全部清除后，清0，再重新判断10S
            }
@@ -1365,53 +1436,53 @@ void Read_adc(void)
 
         m_tmpr = (Adc_Calibration(AdcSampVal.ADC_M_PTSHRead));
     //    m_tmpr = AdcSampVal.ADC_M_PTSHRead;
-        if(m_tmpr<=1618)             //-25
+        if(m_tmpr<=2087)             //-25
         {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*1025)>>12)- 431);
+            m_tmprup = (sint16)(((((Uint32)m_tmpr)*674)>>12)- 368);
         }
-        else if(m_tmpr<=1706)//0
+        else if(m_tmpr<=2237)//0
         {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*1165)>>12)- 486 );
+            m_tmprup = (sint16)(((((Uint32)m_tmpr)*683)>>12)- 368 );
         }
-        else if(m_tmpr<=1785) //20
+        else if(m_tmpr<=2343) //20
         {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*1295)>>12)- 539 );
+            m_tmprup = (sint16)(((((Uint32)m_tmpr)*773)>>12)- 422 );
         }
-        else if(m_tmpr<=1857)          //50
+        else if(m_tmpr<=2503)          //50
         {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*1431)>>12) - 599);
+            m_tmprup = (sint16)(((((Uint32)m_tmpr)*768)>>12) - 419);
         }
-        else if(m_tmpr<=1923)          //75
+        else if(m_tmpr<=2626)          //75
         {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*1598)>>12) - 675);
+            m_tmprup = (sint16)(((((Uint32)m_tmpr)*833)>>12) - 459);
         }
-        else if(m_tmpr <= 1982)        //100
+        else if(m_tmpr <= 2741)        //100
         {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*1725)>>12) - 735);
+            m_tmprup = (sint16)(((((Uint32)m_tmpr)*890)>>12) - 496);
         }
-        else if(m_tmpr<=2036)                  //125℃
+        else if(m_tmpr<=2854)                  //125℃
         {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*1882)>>12) - 811);
+            m_tmprup = (sint16)(((((Uint32)m_tmpr)*906)>>12) - 506);
         }
-        else if(m_tmpr <= 2087)               //150℃
+        else if(m_tmpr <= 2961)               //150℃
         {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*2046)>>12) - 894);
+            m_tmprup = (sint16)(((((Uint32)m_tmpr)*957)>>12) - 542);
         }
-        else if(m_tmpr <= 2133)               //175℃
+        else if(m_tmpr <= 3062)               //175℃
         {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*2211)>>12) - 977);
+            m_tmprup = (sint16)(((((Uint32)m_tmpr)*1014)>>12) - 583);
         }
-        else if(m_tmpr <= 2176)            //200℃
+        else if(m_tmpr <= 3161)            //200℃
         {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*2393)>>12) - 1072);
+            m_tmprup = (sint16)(((((Uint32)m_tmpr)*1034)>>12) - 598);
         }
-        else if(m_tmpr <= 2214)            //225℃
+        else if(m_tmpr <= 3253)            //225℃
         {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*2732)>>12) - 1252);
+            m_tmprup = (sint16)(((((Uint32)m_tmpr)*1113)>>12) - 659);
         }
         else
         {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*2959)>>12) - 1375);
+            m_tmprup = (sint16)(((((Uint32)m_tmpr)*1113)>>12) - 659);
         }
 
         m_tmprup += 60;

@@ -22,12 +22,14 @@ int i= 0;
 uint16 iscA = 0;
 uint16 iscB = 0;
 uint16 SendArray[60] = {0};
+#if DEBUG_EN
 uint16 RevArray[RECORDLENTH] = {0};
 uint16 RevArray2[RECORDLENTH] = {0};
 uint16 RevArray3[RECORDLENTH] = {0};
 uint16 RevArray4[RECORDLENTH] = {0};
 uint16 RevArray5[RECORDLENTH] = {0};
 uint16 RevArray6[RECORDLENTH] = {0};
+#endif
 //uint16 ReceiveArrayA[35] = {0};
 uint16 Loop_Cnt = 0;
 extern sint16 SpeedRef_Temp;
@@ -42,9 +44,10 @@ extern uint16 g_k_Curr_SmpToPU; //电流采样转化为标幺的系数
 extern uint16 POWER_LIM_FLAG;
 extern sint16 test0003;
 extern sint16 test0004;
-//extern uint16 in_1;
+extern uint16 in_1;
 extern uint16 in_2;
 extern uint16 in_3;
+extern uint16 in_4;
 extern uint16 idc_flag_gj001;
 //extern uint32 g_k_RIbase_Smp2PU;
 //extern sint16 ACPower;
@@ -92,7 +95,9 @@ void SendHost_Data(Tx_Data *Data)
 {
     uint16 i = 0;
     uint16 CRCData = 0x00;  //CRCData
+#if DEBUG_EN
     static uint16 RecordReadCnt = 0;
+#endif
 #if DEBUG_EN
     if(Protocal_Swich.b_ProtocalSwichEn == 0)
     {
@@ -284,16 +289,16 @@ void SendHost_Data(Tx_Data *Data)
         }
         else
         {
-            SendArray[42] = ((AcrPI_Q.ACR_PidOut)>>8) & 0x00FF;
-            SendArray[43] =   AcrPI_Q.ACR_PidOut & 0x00FF;
-            SendArray[44] = ((AcrPI_D.ACR_PidOut)>>8) & 0x00FF;
-            SendArray[45] =   AcrPI_D.ACR_PidOut & 0x00FF;
-            SendArray[46] = ((Us.Q)>>8) & 0x00FF;
-            SendArray[47] =   Us.Q & 0x00FF;
+            SendArray[42] = ((AcrPI_Q.I_Fdb)>>8) & 0x00FF;
+            SendArray[43] =   AcrPI_Q.I_Fdb & 0x00FF;
+            SendArray[44] = ((AcrPI_D.I_Fdb)>>8) & 0x00FF;
+            SendArray[45] =   AcrPI_D.I_Fdb & 0x00FF;
+            SendArray[46] = ((in_1)>>8) & 0x00FF;
+            SendArray[47] =   in_1 & 0x00FF;
   //          SendArray[46] = ((AngleAdd_test)>>8) & 0x00FF;
   //          SendArray[47] =   AngleAdd_test & 0x00FF;
-            SendArray[48] = ((Us.D)>>8) & 0x00FF;
-            SendArray[49] =   Us.D & 0x00FF;
+            SendArray[48] = ((test0003)>>8) & 0x00FF;
+            SendArray[49] =   test0003 & 0x00FF;
 //            SendArray[50] = ((AcrPI_Q.I_Ref)>>8) & 0x00FF;
 //            SendArray[51] =   AcrPI_Q.I_Ref & 0x00FF;
 //            SendArray[52] = ((AcrPI_Q.I_Fdb)>>8) & 0x00FF;
@@ -360,8 +365,10 @@ void ReceiveHostA(sint16 DataA)
       uint16 j = 0;
       uint16 CRCData0 = 0;
       uint16 CRCData = 0;
+#if DEBUG_EN
       uint16 CRCDataH = 0;
       uint16 CRCDataL = 0;
+#endif
       DataA = DataA & 0x00FF;
 #if DEBUG_EN
       if(Protocal_Swich.b_ProtocalSwichEn == 0)

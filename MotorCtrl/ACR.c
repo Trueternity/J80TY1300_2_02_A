@@ -65,6 +65,7 @@ extern sint16 Vdc_Over_Sqrt_ThreeLim;
 
 extern uint16 LowVolFlag;
 //sint32 k_Q14 = 16384;
+#if DEBUG_EN
 extern uint16 RevArray[RECORDLENTH];
 extern uint16 RevArray2[RECORDLENTH];
 extern uint16 RevArray3[RECORDLENTH];
@@ -72,6 +73,7 @@ extern uint16 RevArray4[RECORDLENTH];
 extern uint16 RevArray5[RECORDLENTH];
 extern uint16 RevArray6[RECORDLENTH];
 extern uint16 ReadWriteFlag;
+#endif
 //extern uint16 SmoVS_temp;
 //static uint16 RecordCnt = 0;
 //static uint16 RecordNum = 0;
@@ -675,7 +677,11 @@ void StartSensorless(void)
         if(IFtoSMO_Switch == 0)
         {
 //**************************开环拖动前六步定位******************************//
+#if DEBUG_EN
             if((FOCtoSMO_Theta_Switch == 0)&&(Protocal_Swich.b_LRloadEn == 0))
+#else
+            if((FOCtoSMO_Theta_Switch == 0))
+#endif
             {
                 Angle_Step = 0;
                 switch(m_sector)
@@ -1030,6 +1036,7 @@ void ThetaLocation(sint16 Udref)
 *
 * 函数说明:
 ***********************************************************************/
+#if DEBUG_EN
 void RecordAcrControl(uint16 ParNum)
 {
     static uint16 RecordCnt = 0;
@@ -1068,5 +1075,6 @@ void RecordAcrControl(uint16 ParNum)
     }
 
 }
+#endif
 //--------------------------end of file -------------------
 

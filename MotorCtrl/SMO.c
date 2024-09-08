@@ -112,13 +112,18 @@ void InitPLL_Param(PLL_STRUCT *p)
         p->PLL_IntgMax = 0;
     }
     p->PLL_IntgMin = -p->PLL_IntgMax;
-    p->PllSpd_a = CalcFilterCoef(5, 10000);    //计算速度滤波器参数(IQ15)
+    p->PllSpd_a = CalcFilterCoef(50, 10000);    //计算速度滤波器参数(IQ15)
 }
 
 void ClearPLL_Param(PLL_STRUCT *p)
 {
     p->PllTheta = 0;           //锁相环估算的电角度(IQ14)
     p->PLL_IntgErr = 0;        //SMO锁相环(IQ14) 锁相环中的积分项
+    p->PLL_SpeedI = 0;
+    p->PLL_Speed1 = 0;
+    p->PLL_SpeedPidOut = 0;
+    p->PllESpeed = 0;
+    p->PllESpeed_M = 0;
 }
 
 void PllCalc(PLL_STRUCT *p)

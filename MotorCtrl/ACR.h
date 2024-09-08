@@ -273,8 +273,9 @@ extern sint16 g_Uq;
 *
 * º¯ÊýËµÃ÷:
 ***********************************************************************/
+#if DEBUG_EN
 void RecordAcrControl(uint16 ParNum);
-
+#endif
 #endif /* MOTORCTRL_ACR_H_ */
 
 //--------------------------end of file -------------------

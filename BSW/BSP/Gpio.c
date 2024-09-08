@@ -47,16 +47,34 @@ void InitGPIO(void)
      GpioMuxRegs.GPADIR.bit.GPIOA3 = 1;    //配置PWM4引脚为输出引脚
      GpioMuxRegs.GPADIR.bit.GPIOA4 = 1;    //配置PWM5引脚为输出引脚
      GpioMuxRegs.GPADIR.bit.GPIOA5 = 1;    //配置PWM6引脚为输出引脚
-// PWM输出芯片引脚初始化
-     GpioMuxRegs.GPBMUX.bit.CAP4Q1_GPIOB8 = 0; //配置GPIOB8为普通IO口  IO_EN
-     GpioMuxRegs.GPBDIR.bit.GPIOB8 = 1;        //配置GPIOB8引脚为输出引脚
+//// PWM输出芯片引脚初始化
+//     GpioMuxRegs.GPBMUX.bit.CAP4Q1_GPIOB8 = 0; //配置GPIOB8为普通IO口  IO_EN
+//     GpioMuxRegs.GPBDIR.bit.GPIOB8 = 1;        //配置GPIOB8引脚为输出引脚
+//
+//     GpioMuxRegs.GPAMUX.bit.TDIRA_GPIOA11 = 0; //配置GPIOA11为普通IO口  V28_S
+//     GpioMuxRegs.GPADIR.bit.GPIOA11 = 1;       //配置GPIOB8引脚为输出引脚
+//
+//     GpioMuxRegs.GPEMUX.bit.XINT2_ADCSOC_GPIOE1 = 0;        //硬线控制信号
+//     GpioMuxRegs.GPEDIR.bit.GPIOE1 = 0;
 
-     GpioMuxRegs.GPAMUX.bit.TDIRA_GPIOA11 = 0; //配置GPIOA11为普通IO口  V28_S
-     GpioMuxRegs.GPADIR.bit.GPIOA11 = 1;       //配置GPIOB8引脚为输出引脚
+    // PWM输出芯片引脚初始化
+    GpioMuxRegs.GPBMUX.bit.CAP4Q1_GPIOB8 = 0; //配置GPIOB8为普通IO口  IO_EN
+    GpioMuxRegs.GPBDIR.bit.GPIOB8 = 1;        //配置GPIOB8引脚为输出引脚
 
-     GpioMuxRegs.GPEMUX.bit.XINT2_ADCSOC_GPIOE1 = 0;        //硬线控制信号
-     GpioMuxRegs.GPEDIR.bit.GPIOE1 = 0;
-//   SCI引脚初始化
+    //     GpioMuxRegs.GPAMUX.bit.TDIRA_GPIOA11 = 0; //配置GPIOA11为普通IO口  V28_S
+    //     GpioMuxRegs.GPADIR.bit.GPIOA11 = 1;       //配置GPIOB8引脚为输出引脚
+
+    /* 驱动模块电源控制信号 */
+    GpioMuxRegs.GPAMUX.bit.CAP3QI1_GPIOA10 = 0;
+    GpioMuxRegs.GPADIR.bit.GPIOA10 = 1;
+
+    /* 硬线启停信号  */
+    //     GpioMuxRegs.GPEMUX.bit.XINT2_ADCSOC_GPIOE1 = 0;        //硬线控制信号
+    //     GpioMuxRegs.GPEDIR.bit.GPIOE1 = 0;
+    GpioMuxRegs.GPAMUX.bit.CAP2Q2_GPIOA9 = 0;
+    GpioMuxRegs.GPADIR.bit.GPIOA9 = 0;
+
+     //   SCI引脚初始化
      GpioMuxRegs.GPFMUX.bit.SCITXDA_GPIOF4 = 1;    //配置F4引脚为SCIA发送引脚
      GpioMuxRegs.GPFMUX.bit.SCIRXDA_GPIOF5 = 1;    //配置F5引脚为SCIA接收引脚
      GpioMuxRegs.GPGMUX.bit.SCITXDB_GPIOG4 = 1;    //配置G4引脚为SCIB发送引脚

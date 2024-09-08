@@ -20,6 +20,7 @@
 // 在DriverPara.c中定义
 extern sint16 ACPowerLim;
 extern sint16 IabcProLim;//相电流保护初始值为35A
+extern sint16 Is_Lim;
 extern sint16 g_AsrOutMax;  //速度环输出电流最大值（IQ13）
 extern sint16 g_AsrOutMin;  //速度环输出电流最小值（IQ13）
 extern write_e2prom(Uint16 start_addr_w);
@@ -102,8 +103,10 @@ void Init(void)
 
             IabcProLim = 188;//3.2Kw电机相电流峰值为25A，按照1.5倍保护，设置为37.5A
 
-            g_AsrOutMax = 4508;//3.2Kw电机相电流峰值为25A，按照1.1倍过载设置峰值限制为27.5A
+            g_AsrOutMax = 4915 + 328;//3.2Kw电机相电流峰值为25A，按照1.2倍过载设置峰值限制为30A+2A
             g_AsrOutMin = -g_AsrOutMax;//IQ13
+
+            Is_Lim = 4915;///有效值保护Is=30A
 
             g_AcrKp = 25;          //800Hz带宽
             g_AcrKi = 12801;         //
@@ -140,8 +143,10 @@ void Init(void)
 
             IabcProLim = 233;//4Kw电机相电流峰值为31A，按照1.5倍保护，设置为46.5A
 
-            g_AsrOutMax = 5590;//4Kw电机相电流峰值为31A，按照1.1倍过载设置峰值限制为34.1A
+            g_AsrOutMax = 6094 + 328;//4Kw电机相电流峰值为31A，按照1.2倍过载设置峰值限制为37.2A+2A
             g_AsrOutMin = -g_AsrOutMax;//IQ13
+
+            Is_Lim = 6094;///有效值保护Is=37.2A
 
 //              g_AcrKp = 29;         // 林泉电机P参数
 //              g_AcrKi = 7618;       // 林泉电机I参数
@@ -186,8 +191,10 @@ void Init(void)
 
             IabcProLim = 125;//2Kw电机相电流峰值为16A，按照1.5倍保护，设置为24A
 
-            g_AsrOutMax = 2885;//2Kw电机相电流峰值为16A，按照1.1倍过载设置峰值限制为17.6A
+            g_AsrOutMax = 3145 + 328;//2Kw电机相电流峰值为16A，按照1.2倍过载设置峰值限制为19.2A+2A
             g_AsrOutMin = -g_AsrOutMax;//IQ13
+
+            Is_Lim = 3145;///有效值保护Is=19.2A
 
             g_AcrKp = 32;//新航电机
             g_AcrKi = 12832;//新航电机
@@ -382,9 +389,9 @@ void Run()
         Event = e_bootloader;
     }
 
-    if(((18 > StateTest.LowVolt28)       || (2 == StateTest.FaultState)
+    if((((18 > StateTest.LowVolt28)       || (2 == StateTest.FaultState)
         || (180 > StateTest.HighVolt270) || (0 == StateTest.StartCmd))
-                                         && ((CUTSPEED + 10) >= StateTest.MotorSpeed))
+                                         && ((CUTSPEED + 10) >= StateTest.MotorSpeed))||(run_stop_flag==1))
 
     {
         Event = e_app_off;

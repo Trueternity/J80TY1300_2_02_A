@@ -81,6 +81,15 @@ void Assign_ISR(void)
     PieCtrlRegs.PIEIER9.bit.INTx5 = 1;   //CAN
     PieCtrlRegs.PIEIER9.bit.INTx6 = 1;
 
+    /* XINT1 */
+    PieCtrlRegs.PIEIER1.bit.INTx4 = 1;
+
+    /* XINT2 */
+    PieCtrlRegs.PIEIER1.bit.INTx5 = 1;
+
+    /* Æô¶¯PIE 1 Ó¦´ð */
+    PieCtrlRegs.PIEACK.bit.ACK1 = 1;
+
 // Enable global Interrupts and higher priority real-time debug events:
     EINT;   // Enable Global interrupt INTM
     ERTM;   // Enable Global realtime interrupt DBGM

@@ -119,7 +119,7 @@ void GetADC_IsSampVal(ADCSAMPLE_STRUCT *p)
     p->ImRead =          (AdcRegs.ADCRESULT2 >> 4);
     p->ADC_270vRead =    (AdcRegs.ADCRESULT3 >> 4);
     p->ADC_PTSHRead =    (AdcRegs.ADCRESULT4 >> 4);
-    p->ADC_M_PTSHRead =  (AdcRegs.ADCRESULT5 >> 4);
+    p->ADC_M_PTSHRead =  (AdcRegs.ADCRESULT14 >> 4);
 //    p->ADC_Distance =    (AdcRegs.ADCRESULT6 >> 4);
 //    p->ADC_Pressure =    (AdcRegs.ADCRESULT7 >> 4);
 
