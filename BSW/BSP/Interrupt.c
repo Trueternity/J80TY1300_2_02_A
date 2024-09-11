@@ -36,16 +36,16 @@ void Assign_ISR(void)
     DINT;
 
     EALLOW;
-    PieVectTable.TINT0   = &Timer1msISR;
-    PieVectTable.T3PINT  = &Timer10msISR;
-    PieVectTable.T4PINT  = &Timer100msISR;
+//    PieVectTable.TINT0   = &Timer1msISR;
+//    PieVectTable.T3PINT  = &Timer10msISR;
+//    PieVectTable.T4PINT  = &Timer100msISR;
     PieVectTable.ADCINT  = &MainISR;
     PieVectTable.RXAINT  = &SCIARX_ISR;
     PieVectTable.TXAINT  = &SCIATX_ISR;
     PieVectTable.RXBINT  = &SCIBRX_ISR;
     PieVectTable.TXBINT  = &SCIBTX_ISR;
-    PieVectTable.ECAN0INTA = &ISRECan0;
-    PieVectTable.ECAN1INTA = &ISRECan1;
+//    PieVectTable.ECAN0INTA = &ISRECan0;
+//    PieVectTable.ECAN1INTA = &ISRECan1;
 
     PieVectTable.XINT1 = &FaultISR;//20240428刘伟增加
     EDIS;
@@ -61,31 +61,28 @@ void Assign_ISR(void)
     IFR = 0x0000;
 
     IER |= M_INT1;
-    IER |= M_INT4;
-    IER |= M_INT5;
+//    IER |= M_INT4;
+//    IER |= M_INT5;
     IER |= M_INT9;
 
 /******Enable PIE Interrupts*****************/
     PieCtrlRegs.PIEIER1.bit.INTx6 = 1;    // ADC作为主中断PIE使能
-//    PieCtrlRegs.PIEIER1.bit.INTx1 = 1;    // PDPINTA
     PieCtrlRegs.PIEIER1.bit.INTx4 = 1;    // XINT1//20240428刘伟增加
-    PieCtrlRegs.PIEIER1.bit.INTx7 = 1;    // TINT0
+//    PieCtrlRegs.PIEIER1.bit.INTx7 = 1;    // TINT0
+    PieCtrlRegs.PIEIER1.bit.INTx5 = 1;
+
     PieCtrlRegs.PIEIER9.bit.INTx1 = 1;    // SCIRINT
     PieCtrlRegs.PIEIER9.bit.INTx2 = 1;    // SCITINT
     PieCtrlRegs.PIEIER9.bit.INTx3 = 1;    // SCIBRINT
     PieCtrlRegs.PIEIER9.bit.INTx4 = 1;    // SCIBTINT
 
-    PieCtrlRegs.PIEIER4.bit.INTx4 = 1;    // T3PINT
-    PieCtrlRegs.PIEIER5.bit.INTx1 = 1;    // T4PINT
+//    PieCtrlRegs.PIEIER4.bit.INTx4 = 1;    // T3PINT
+//    PieCtrlRegs.PIEIER5.bit.INTx1 = 1;    // T4PINT
 
-    PieCtrlRegs.PIEIER9.bit.INTx5 = 1;   //CAN
-    PieCtrlRegs.PIEIER9.bit.INTx6 = 1;
+//    PieCtrlRegs.PIEIER9.bit.INTx5 = 1;   //CAN
+//    PieCtrlRegs.PIEIER9.bit.INTx6 = 1;
 
-    /* XINT1 */
-    PieCtrlRegs.PIEIER1.bit.INTx4 = 1;
 
-    /* XINT2 */
-    PieCtrlRegs.PIEIER1.bit.INTx5 = 1;
 
     /* 启动PIE 1 应答 */
     PieCtrlRegs.PIEACK.bit.ACK1 = 1;

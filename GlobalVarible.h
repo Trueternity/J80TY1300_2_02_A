@@ -71,7 +71,7 @@
 //#define RECORD_LENTH  (1024)
 //******************调试时使能1*******************************//
 //******************正式产品不使能*****************************//
-#define DEBUG_EN       1
+#define DEBUG_EN       0
 /***********************************************************
 *                 全局变量声明                                                         *
 ***********************************************************/
@@ -292,6 +292,21 @@ typedef struct PARAMETER_REV_STRUCT_DEF{
     0,0,0,\
 }
 #endif
+
+//**********时间片时间基准结构体********************//
+typedef struct OMS_TIMER_STRUCT_DEF{
+
+    boolean Oms100us_int_flag:1;          /*100us时间基准使能标志*/
+    boolean Oms1ms_int_flag:1;            /*1ms时间基准使能标志位*/
+    boolean Oms100ms_int_flag:1;          /*100ms时间基准使能标志*/
+
+    uint16  Oms1ms_cnt;
+    uint16  Oms100ms_cnt;
+
+} OMS_TIMER_STRUCT;
+#define OMS_TIMER_STRUCT_DEFULT {  \
+    0,0,0,0,0,\
+}
 /***********************************************************
 *                 结构体声明                                                         *
 ***********************************************************/
@@ -330,6 +345,8 @@ extern PARAMETER_REV_STRUCT ProtocalParRev422;
 extern PROTOCALFLAG_STRUCT Protocal_Swich;
 #endif
 
+extern OMS_TIMER_STRUCT Oms_Timer_Swich;
+
 //*******************参数切换全局变量******************//
 
 
@@ -354,5 +371,5 @@ extern uint16 run_JE_flag;
 extern uint16 run_stop_flag;
 extern _iq Adc_k;
 extern uint16 Adc_c;
-extern uint16 Oms_int_flag;
+//extern uint16 Oms1ms_int_flag;
 #endif /* GLOBALVARIBLE_H_ */

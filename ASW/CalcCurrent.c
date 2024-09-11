@@ -35,22 +35,28 @@ boolean CalcADC_IsInitVal(ADCSAMPLE_STRUCT *p)
     boolean IsAdcValDiag = TRUE;
     static sint32 m_IaInitVal = 0;
     static sint32 m_IcInitVal = 0;
+    static sint32 m_IdcInitVal = 0;
     static sint16 i = 1;
 
     sint16 m_IaADCDev;
     sint16 m_IcADCDev;
+    sint16 m_IdcADCDev;
     boolean m_IaState;
     boolean m_IcState;
+    boolean m_IdcState;
 
     m_IaADCDev = p->IaRead - ISOFFSET;
     m_IcADCDev = p->IcRead - ISOFFSET;
+    m_IdcADCDev = p->ImRead - ISOFFSET;
 
     m_IaADCDev = (m_IaADCDev < 0) ? -m_IaADCDev : m_IaADCDev;
     m_IcADCDev = (m_IcADCDev < 0) ? -m_IcADCDev : m_IcADCDev;
+    m_IdcADCDev = (m_IdcADCDev < 0) ? -m_IdcADCDev : m_IdcADCDev;
 
     // 偏离电流零点（ADC1.5V）±0.5V 零点故障检测
     m_IaState = (m_IaADCDev < 681) ? TRUE : FALSE;    // 681/4096*3 = 0.5V
     m_IcState = (m_IcADCDev < 681) ? TRUE : FALSE;
+    m_IdcState = (m_IdcADCDev < 681) ? TRUE : FALSE;
 
     if(m_IaState && m_IcState)
     {
@@ -68,6 +74,7 @@ boolean CalcADC_IsInitVal(ADCSAMPLE_STRUCT *p)
         {
             m_IaInitVal += (sint32)p->IaRead;
             m_IcInitVal += (sint32)p->IcRead;
+            m_IdcInitVal += (sint32)p->ImRead;
             i++;
 
         }
@@ -78,12 +85,17 @@ boolean CalcADC_IsInitVal(ADCSAMPLE_STRUCT *p)
 
             p->IaMeasOffset = (sint16)(m_IaInitVal / SMPTIM);
             p->IcMeasOffset = (sint16)(m_IcInitVal / SMPTIM);
+            p->ImMeasOffset = (sint16)(m_IdcInitVal / SMPTIM);
+
+//            p->IaMeasOffset = 2048;
+//            p->IcMeasOffset = 2048;
 
             GlobleFlag.b_InitADCSampValEn = FALSE;    //清除零点采样标志位
             GlobleFlag.b_PWMDisEn = 1;                //关闭PWM标志位
 
             m_IaInitVal = 0;                          // 零点计算值清零，防止下次计算多累加一次
             m_IcInitVal = 0;                          // 零点计算值清零，防止下次计算多累加一次
+            m_IdcInitVal = 0;                          // 零点计算值清零，防止下次计算多累加一次
             i = 1;                                    // 清除采样次数计数器，方便下次计算零点
         }
     }

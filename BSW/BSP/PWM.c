@@ -65,7 +65,8 @@ boolean Initpwm(uint16 PeriodTime , uint16 DeadTime , boolean bActivePolarity)
     EvaRegs.COMCONA.bit.FCOMPOE = 1;   //PWM123456由相应的比较逻辑驱动
 //    EvaRegs.COMCONA.bit.FCOMPOE = 0;   //输出高阻态
     EvaRegs.COMCONA.bit.CLD = 0;       //比较寄存器CMPR重装载条件 T1CNT = 0
-    EvaRegs.COMCONA.bit.ACTRLD = 0;    //行为寄存器重载条件：下溢中断
+//    EvaRegs.COMCONA.bit.ACTRLD = 0;    //行为寄存器重载条件：下溢中断
+    EvaRegs.COMCONA.bit.ACTRLD = 2;    //行为寄存器重载条件： 立即：10
 //    EvaRegs.COMCONA.all = 0xA200;      // Init COMCONA Register
 
     /*计算方法 死区时间=死区定时器周期（8）*预定标因子（32）*高速时钟周期（1/75M）*/

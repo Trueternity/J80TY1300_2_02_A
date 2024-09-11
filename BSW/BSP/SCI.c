@@ -120,32 +120,46 @@ void InitSCIB(void)
 ***********************************************************************/
 interrupt void SCIATX_ISR(void)
 {
-
+///**********************************************************///
+    volatile uint16 TempPIEIER = PieCtrlRegs.PIEIER9.all;
+    IER |= MINT9;
+    IER &= MINT9;
+    PieCtrlRegs.PIEIER9.all &= MG92;
+    PieCtrlRegs.PIEACK.all = 0xFFFF;
+    EINT;
+    // Enable Global interrupt INTM
+///**********************************************************///
     uint16 i = 0;
 
-        if(((lengthA-1) >> 4) > 0)
+    if (((lengthA - 1) >> 4) > 0)
+    {
+        while (i < 16)
         {
-            while(i < 16)
-            {
-                SciaRegs.SCITXBUF = SendBufferA[i + (timesA - ((lengthA-1) >> 4))*16];
-                i++;
-            }
-            lengthA -= 16;
-            SciaRegs.SCIFFTX.bit.TXINTCLR = 1;
+            SciaRegs.SCITXBUF = SendBufferA[i
+                    + (timesA - ((lengthA - 1) >> 4)) * 16];
+            i++;
         }
-        else
+        lengthA -= 16;
+        SciaRegs.SCIFFTX.bit.TXINTCLR = 1;
+    }
+    else
+    {
+        while (i < lengthA)
         {
-            while(i < lengthA)
-            {
-                SciaRegs.SCITXBUF = SendBufferA[i + (timesA - ((lengthA-1) >> 4))*16];
-                i++;
-            }
-            lengthA = 0;
+            SciaRegs.SCITXBUF = SendBufferA[i
+                    + (timesA - ((lengthA - 1) >> 4)) * 16];
+            i++;
         }
+        lengthA = 0;
+    }
 
     //    SciaRegs.SCIFFTX.bit.TXINTCLR = 1;  //发送FIFO中断标志位。在此处如果清零会导致发送FIFO中断一直产生，可以清空此为使进入发送中断
-        PieCtrlRegs.PIEACK.all = 0x0100;
-        EINT;
+    PieCtrlRegs.PIEACK.all = 0x0100;
+//    EINT;
+///**********************************************************///
+    DINT;
+    PieCtrlRegs.PIEIER9.all = TempPIEIER;
+///**********************************************************///
 
 }
 /***********************************************************************
@@ -205,14 +219,23 @@ interrupt void SCIBRX_ISR(void)
 }
 interrupt void SCIBTX_ISR(void)
 {
-
+///**********************************************************///
+    volatile uint16 TempPIEIER = PieCtrlRegs.PIEIER9.all;
+    IER |= MINT9;
+    IER &= MINT9;
+    PieCtrlRegs.PIEIER9.all &= MG94;
+    PieCtrlRegs.PIEACK.all = 0xFFFF;
+    EINT;
+// Enable Global interrupt INTM
+///**********************************************************///
     uint16 i = 0;
 
-    if(((lengthB-1) >> 4) > 0)
+    if (((lengthB - 1) >> 4) > 0)
     {
-        while(i < 16)
+        while (i < 16)
         {
-            ScibRegs.SCITXBUF = SendBufferB[i + (timesB - ((lengthB-1) >> 4))*16];
+            ScibRegs.SCITXBUF = SendBufferB[i
+                    + (timesB - ((lengthB - 1) >> 4)) * 16];
             i++;
         }
         lengthB -= 16;
@@ -220,9 +243,10 @@ interrupt void SCIBTX_ISR(void)
     }
     else
     {
-        while(i < lengthB)
+        while (i < lengthB)
         {
-            ScibRegs.SCITXBUF = SendBufferB[i + (timesB - ((lengthB-1) >> 4))*16];
+            ScibRegs.SCITXBUF = SendBufferB[i
+                    + (timesB - ((lengthB - 1) >> 4)) * 16];
             i++;
         }
         lengthB = 0;
@@ -230,7 +254,12 @@ interrupt void SCIBTX_ISR(void)
 
 //    ScibRegs.SCIFFTX.bit.TXINTCLR = 1;  //发送FIFO中断标志位。在此处如果清零会导致发送FIFO中断一直产生，可以清空此为使进入发送中断
     PieCtrlRegs.PIEACK.all = 0x0100;
-    EINT;
+//    EINT;
+
+///**********************************************************///
+    DINT;
+    PieCtrlRegs.PIEIER9.all = TempPIEIER;
+///**********************************************************///
 }
 /***********************************************************************
 * 函 数 名: InitSCI_FIFO()

@@ -142,6 +142,7 @@ void Init(void)
             IF_CURRENT = 8;
 
             IabcProLim = 233;//4Kw电机相电流峰值为31A，按照1.5倍保护，设置为46.5A
+//            IabcProLim = 100;//4Kw电机相电流峰值为31A，按照1.5倍保护，设置为20A
 
             g_AsrOutMax = 6094 + 328;//4Kw电机相电流峰值为31A，按照1.2倍过载设置峰值限制为37.2A+2A
             g_AsrOutMin = -g_AsrOutMax;//IQ13

@@ -42,8 +42,8 @@ extern uint16 RS422_FLAG;
 extern sint16 g_AsrOutMax;
 extern uint16 g_k_Curr_SmpToPU; //电流采样转化为标幺的系数
 extern uint16 POWER_LIM_FLAG;
-extern sint16 test0003;
-extern sint16 test0004;
+//extern sint16 test0003;
+//extern sint16 test0004;
 extern uint16 in_1;
 extern uint16 in_2;
 extern uint16 in_3;
@@ -151,9 +151,9 @@ void SendHost_Data(Tx_Data *Data)
         SendArray[22] = 0x41;
         SendArray[23] = 0x00;
 
-        SendArray[24] = 21;
-        SendArray[25] = 6;
-        SendArray[26] = 15;
+        SendArray[24] = 24;
+        SendArray[25] = 9;
+        SendArray[26] = 11;
 
         for(i=0;i<27;i++)
         {
@@ -303,10 +303,10 @@ void SendHost_Data(Tx_Data *Data)
 //            SendArray[51] =   AcrPI_Q.I_Ref & 0x00FF;
 //            SendArray[52] = ((AcrPI_Q.I_Fdb)>>8) & 0x00FF;
 //            SendArray[53] =   AcrPI_Q.I_Fdb & 0x00FF;
-              SendArray[50] = ((in_2)>>8) & 0x00FF;
-              SendArray[51] =   in_2 & 0x00FF;
-              SendArray[52] = ((in_3)>>8) & 0x00FF;
-              SendArray[53] =   in_3 & 0x00FF;
+              SendArray[50] = ((AdcSampVal.IaRead)>>8) & 0x00FF;
+              SendArray[51] =   AdcSampVal.IaRead & 0x00FF;
+              SendArray[52] = ((AdcSampVal.IcRead)>>8) & 0x00FF;
+              SendArray[53] =   AdcSampVal.IcRead & 0x00FF;
               SendArray[54] = ((g_AngleDiff)>>8) & 0x00FF;
               SendArray[55] =   g_AngleDiff & 0x00FF;
 //            SendArray[54] = ((g_k_RIbase_Smp2PU)>>8) & 0x00FF;

@@ -42,6 +42,7 @@
 //***************************************************************************
 #define JM71180_CS GpioDataRegs.GPFDAT.bit.GPIOF3
 
+//#define DRIVER_POWER_ENABLE GpioDataRegs.GPASET.bit.GPIOA11 = 1
 #define DRIVER_POWER_ENABLE GpioDataRegs.GPASET.bit.GPIOA10 = 1
 #define DRIVER_POWER_DISABLE GpioDataRegs.GPACLEAR.bit.GPIOA10 = 1
 #define HARD_CONTROL_SIGNAL GpioDataRegs.GPADAT.bit.GPIOA9
@@ -116,7 +117,7 @@ extern sint16 g_AsrOutMin;  //速度环输出电流最小值（IQ13）
 extern sint32 g_AsrIntgMax;  //速度环误差积分上限值（IQ14）
 extern sint32 g_AsrIntgMin;  //速度环误差积分下限值（IQ14）
 extern uint32 g_k_RIbase_Smp2PU;
-extern sint16 test0003;
+//extern sint16 test0003;
 //ADC采样
 boolean AdcInitDiag;
 sint16 s_count = 0;
@@ -156,7 +157,9 @@ sint16 Vdc_Over_Sqrt_ThreeLim = 0;
 uint16 in_1 = 0,in_2 = 0,in_3 = 0,in_4 = 0;
 sint16 IabcProLim = 175;//相电流保护初始值为35A
 sint16 Is_Lim = 3145;
-
+uint16 PowerOnInitCnt = 0;
+uint16 PowerOnInitDone = 0;
+uint16 PowerOnDelayFlag = 0;
 /********************************/
 
 extern sint16 m_UdFeed;//D轴前馈量
@@ -164,7 +167,7 @@ extern sint16 m_UqFeed;//Q轴前馈量
 extern sint16 g_AngleDiff;
 
 uint16 LowVolFlag=0;
-uint16 LowVolFlagDelay=0;
+//uint16 LowVolFlagDelay=0;
 //#pragma CODE_SECTION(cpu_timer0_isr, "ramfuncs");
 //#pragma CODE_SECTION(MaiISR, "ramfuncs");
 //#pragma CODE_SECTION(cap2_isr, "ramfuncs");
@@ -195,6 +198,8 @@ void main(void)
 /******Initialize GPIO**********/
     InitGPIO();
 
+    DRIVER_POWER_DISABLE;
+
 /******Initialize ADC**********/
     InitADC3();
 
@@ -208,63 +213,29 @@ void main(void)
     // 100us周期，3us死区， PWMgao有效
     Initpwm(1000,210,TRUE);
     DisablePWM();
-//驱动器参数初始化20240821增加
-//    InitDriverParam(1);    //
 
-//    EvaRegs.EVAIMRA.bit.PDPINTA = 1;    //使能功率驱动保护中断
-//    EvaRegs.EVAIFRA.bit.PDPINTA = 1;    //复位功率驱动保护标志位
-
-    GpioDataRegs.GPBCLEAR.bit.GPIOB8 = 1; //使能IO_EN
-//    GpioDataRegs.GPASET.bit.GPIOA11 = 1;  //使能V28_S
+//  GpioDataRegs.GPACLEAR.bit.GPIOA11 = 1;
+    GpioDataRegs.GPACLEAR.bit.GPIOA14 = 1;
+    GpioDataRegs.GPACLEAR.bit.GPIOA13 = 1;
 
 /******Initialize Timer0*******/
     InitCpuTimers();
     ConfigCpuTimer(&CpuTimer0, 150, 1000);
 
 /******Initialize EVB_Timer*******/
-    Init_Timer10ms();
-    Init_Timer100ms();
+//    Init_Timer10ms();
+//    Init_Timer100ms();
     //FLASE相关参数定义
     EALLOW;
     Flash_CPUScaleFactor = SCALE_FACTOR;
     Flash_CallbackPtr = 0;                  //关闭FLASH回调函数
     EDIS;
-    //GlobleFlag.b_PWMDisEn=0;
+
     externalInterruptInit();
     Assign_ISR();
-
     Defult_State();
-
-    EvbRegs.T3CON.bit.TENABLE  = 1;   // 使能T3CON使能
-    EvbRegs.T4CON.bit.TENABLE  = 1;   // 使能T4CON使能
-
-//    EvaRegs.EVAIFRA.bit.PDPINTA= 1;
-    EALLOW;
-    GpioMuxRegs.GPDMUX.bit.T1CTRIP_PDPA_GPIOD0 = 0;    //PDPINTA
-    EDIS;
-    EALLOW;
-    PieVectTable.XINT1 = &FaultISR;
-    EDIS;
-
-//    EvaRegs.EVAIMRA.bit.PDPINTA = 1;    //使能功率驱动保护中断
-//    EvaRegs.EVAIFRA.bit.PDPINTA = 1;    //复位功率驱动保护标志位  liuwei20220727增加
-//    PieCtrlRegs.PIEIER1.bit.INTx1 = 1;    // PDPINTA
-
-    //20240428刘伟增加
-    PieCtrlRegs.PIEIER1.bit.INTx4=1;
-    XIntruptRegs.XINT1CR.bit.ENABLE = 1;//允许XINT1中断
-    XIntruptRegs.XINT1CR.bit.POLARITY = 0;//下降沿触发ERTM
-    EALLOW;
-    GpioMuxRegs.GPEMUX.bit.XINT1_XBIO_GPIOE0 = 0;
-    PieVectTable.XINT1 = &FaultISR;
-    EDIS;
-    EALLOW;
-
     //模拟量采集校正；
     Adc_Calibration0();
-
-
-
    while(1)
    {
        // Standby状态 进行应用层故障检测  何时关闭呢？？？？需要一直判断 故障处理部分考虑？？
@@ -291,19 +262,125 @@ void main(void)
                    Flash_Write_Flag();
               }
            }
-       if(Oms_int_flag == 1)
+//*******************时间片轮循*********************************//
+//*******************100us时间周期******************************//
+       if(Oms_Timer_Swich.Oms100us_int_flag == 1)
        {
-           Oms_int_flag = 0;
-
-           if((motor_flag == 1)&&(Write_eprom_flag==0))
-           {
-                 Motor_Number_First = Motor_Number;      //上电后收第一次电机编号
-                 write_e2prom(0xFFF0);
-                 Write_eprom_flag = 1;
-           }
-
-           run_alarm_2();
+           Oms_Timer_Swich.Oms100us_int_flag = 0;
+ //          Read_adc();
        }
+
+//*******************1ms时间周期*******************************//
+       static uint16 RS422_cnt = 0;
+       if(Oms_Timer_Swich.Oms1ms_int_flag == 1)
+       {
+            Oms_Timer_Swich.Oms1ms_int_flag = 0;
+
+            Read_adc();
+
+            if ((motor_flag == 1) && (Write_eprom_flag == 0))
+            {
+                Motor_Number_First = Motor_Number;      //上电后收第一次电机编号
+                write_e2prom(0xFFF0);
+                Write_eprom_flag = 1;
+            }
+
+            if (PowerOnInitDone)
+            {
+                StateTable[g_cntrState.event][g_cntrState.state]();
+                run_alarm_2();
+            }
+
+            //上电后8S计时，8S内不判断串口故障；
+            if (RS422_cnt < 8000)
+            {
+                RS422_cnt++;
+            }
+            else
+            {
+                RS422_cnt = 8000;
+                //允许上传通讯故障；
+                RS422_FLAG = 1;
+            }
+            // 判断PWM何时使能，配合状态机修改
+            if (1 == GlobleFlag.b_PWMDisEn)
+            {
+                DisablePWM();                 //关闭PWM模块输出
+                GlobleFlag.b_PWMDisEn = 0;    //完成相应的操作后将事件标志位清零,LYF,ZXY,XDX
+            }
+
+            if (1 == GlobleFlag.b_PWMEn)
+            {
+                //使能前先复位默认占空比50%,LYF,ZXY,XDX
+                UpdatePWM_Duty(937, 937, 937);
+                EnablePWM();             //使能PWM模块输出
+                GlobleFlag.b_PWMEn = 0;
+            }
+
+            // Init状态进行初始化
+            if (TRUE == GlobleFlag.b_InitParamEn)                  //检测ACR初始化标志位
+            {
+                /*ACR参数初始化*/
+                InitACR_Param_D(&AcrPI_D);                            //初始化ACR参数
+                InitACR_Param_Q(&AcrPI_Q);
+
+                InitWD_Param(&PID_fw);
+
+                /*ASR参数初始化*/
+                InitASR_Param(&AsrPI);
+                InitSlewPerSeconds(&Speed_Ramp, 1000);
+                g_SpeedSlope_open = 1000;           //速度斜坡
+                /*滤波器参数初始化*/
+                g_Filter_a = 1147;    //0.07,IQ14
+                InitRC16Filter(&Speed_Filter, g_Filter_a);
+
+                InitSMO_Param(&SMO);
+                InitPLL_Param(&PLL);
+
+                ResetSpeedCalc(pMTParam->RV_PolePairs);               // 初始化速度队列
+                GlobleFlag.b_InitParamEn = 0;                      //清除ACR初始化标志位
+
+            }
+            // 在Ready状态中清理PI参数
+            if (TRUE == GlobleFlag.b_ClrParamEn)
+            {
+                ClearACR_Param(&AcrPI_D);                             //清除ACR积分项
+                ClearACR_Param(&AcrPI_Q);
+
+                ClearWD_Param(&PID_fw);
+
+                ClearASR_Param(&AsrPI);
+                ClearPLL_Param(&PLL);
+                Rslvr.speed = 0;
+                ResetSpeedCalc(pMTParam->RV_PolePairs);
+
+                //        清除上位机收到的数据，测试用
+                AsrPI.Speed_Ref = 0;
+                IFtoSMO_Switch = 0;
+                GlobleFlag.b_ClrParamEn = 0;
+                idc_flag_gj001 = 0;
+                POWER_LIM_FLAG = 0; //刘伟20240419增加   当故障停机前处于限功率时，故障停机后启动加速度会变成1000
+            }
+
+       }
+//************************************************************//
+//*******************100ms时间周期*******************************//
+       if(Oms_Timer_Swich.Oms100ms_int_flag == 1)
+       {
+           GpioDataRegs.GPASET.bit.GPIOA13 = 1;
+
+           Oms_Timer_Swich.Oms100ms_int_flag = 0;
+           if(1 == GlobleFlag.b_ThetaLocationEn)
+           {
+              // 进行初始角度定位
+                DRIVER_POWER_ENABLE;
+                GlobleFlag.b_ThetaLocationEn = 0;
+           }
+           RS422Work();
+
+           GpioDataRegs.GPACLEAR.bit.GPIOA13 = 1;
+       }
+//************************************************************//
    }
 }
 
@@ -336,8 +413,8 @@ void Flash_Write_Flag()
 
 void externalInterruptInit() {
     EALLOW;
-//    GpioMuxRegs.GPEMUX.bit.XINT2_ADCSOC_GPIOE1 = 1;
-//    PieVectTable.XINT2 = &externalInterruptIsr;
+    GpioMuxRegs.GPEMUX.bit.XINT2_ADCSOC_GPIOE1 = 1;
+    PieVectTable.XINT2 = &externalInterruptIsr;
 
     GpioMuxRegs.GPEMUX.bit.XINT1_XBIO_GPIOE0 = 1;
     PieVectTable.XINT1 = &FaultISR;
@@ -346,22 +423,17 @@ void externalInterruptInit() {
     XIntruptRegs.XINT1CR.bit.ENABLE = 1;
     XIntruptRegs.XINT1CR.bit.POLARITY = 0;
 
-//    XIntruptRegs.XINT2CR.bit.ENABLE = 1;
-//    XIntruptRegs.XINT2CR.bit.POLARITY = 0;
+    XIntruptRegs.XINT2CR.bit.ENABLE = 1;
+    XIntruptRegs.XINT2CR.bit.POLARITY = 0;
+
 }
 
 interrupt void externalInterruptIsr() {
-//    EvaRegs.COMCONA.bit.FCOMPOE = 0;
-
     run_selfstop();
 
     errors1 |= 0x0002;     //周期BIT故障
     errors1 |= 0x0040;     //严重故障
     errors2 |= 0x0001;     //母线过流停机
-
-//    BIT_SET(errors2, 0); /* 璁剧疆姣嶇嚎杩囨祦鏁呴殰 */
-//    BIT_SET(errors1, 1); /* 璁剧疆鍛ㄦ湡 BIT 鏁呴殰  */
-//    BIT_SET(errors1, 6); /* 璁剧疆涓ラ噸鏁呴殰 */
 
     PieCtrlRegs.PIEIER1.bit.INTx5 = 1;
     PieCtrlRegs.PIEACK.all |= PIEACK_GROUP1;
@@ -383,8 +455,23 @@ interrupt void externalInterruptIsr() {
 
 interrupt void MainISR(void)
 {
+///**********************************************************///
+   volatile uint16 TempPIEIER = PieCtrlRegs.PIEIER1.all;
+   IER |= MINT1;
+   IER &= MINT1;
+   PieCtrlRegs.PIEIER1.all &= MG16;
+   PieCtrlRegs.PIEACK.all = 0xFFFF;
+   EINT;   // Enable Global interrupt INTM
+///**********************************************************///
+   PowerOnInitCnt++;
+   if(PowerOnInitCnt>=2000)
+   {
+       PowerOnInitCnt = 2000;
+       PowerOnInitDone = 1;
+   }
 
-    static uint32 dz_speed_cnt = 0;
+   GpioDataRegs.GPASET.bit.GPIOA14 = 1;
+
     GetADC_IsSampVal(&AdcSampVal);                                     //ADC读取电流值
     AdcSampVal.VdcMeas = (sint16)((((sint32)(AdcSampVal.ADC_270vRead)) * g_k_HV_Smp2PU) >> 10);  //已标幺，,电压标幺值标定为IQ14格式
 //    AdcSampVal.VdcMeas = 16383;
@@ -396,6 +483,10 @@ interrupt void MainISR(void)
        (FALSE == GlobleFlag.b_PWMEn))                                  //检测初始化电流采样标志位
     {
         AdcInitDiag = CalcADC_IsInitVal(&AdcSampVal);                  //电流零点检测
+        if(TRUE == AdcInitDiag)
+        {
+            PowerOnDelayFlag = 1;
+        }
     }
 
 #if DEBUG_EN
@@ -420,29 +511,12 @@ interrupt void MainISR(void)
         Protocal_Swich.b_ParameterSetEn = 0;
     }
 #endif
-
+  if(PowerOnInitDone)
+  {
     if(TRUE == GlobleFlag.b_RunFOC)                    //检测ACR计算标志位
     {
         StartSensorless();               //无传感器运行函数
-#if !DEBUG_EN
-        if(PLL.PllESpeed_M < 1600)
-        {
-            if(dz_speed_cnt<120000)       //12S
-            {
-                dz_speed_cnt++;
-            }
-            else
-            {
-                dz_speed_cnt = 0;
-                errors1 |= 0x0002;      //周期BIT故障
-                errors1 |= 0x0020;      //堵转故障
-                run_selfstop();
-            }
-        }else
-        {
-            dz_speed_cnt = 0;
-        }
-#endif
+
     }
     else
     {
@@ -450,7 +524,35 @@ interrupt void MainISR(void)
     }
     //程序保护及故障停机 ；
     run_alarm_1();
-    ClcADCISR_ACK();
+  }
+//    GpioDataRegs.GPACLEAR.bit.GPIOA11 = 1;
+
+//********************时间片时间基准**********************//
+    Oms_Timer_Swich.Oms100us_int_flag = 1;
+
+//********************1ms时间片基准**********************//
+    Oms_Timer_Swich.Oms1ms_cnt++;
+    if(Oms_Timer_Swich.Oms1ms_cnt>10)
+    {
+      Oms_Timer_Swich.Oms1ms_int_flag = 1;
+      Oms_Timer_Swich.Oms1ms_cnt = 0;
+    }
+//********************100ms时间片基准**********************//
+    Oms_Timer_Swich.Oms100ms_cnt++;
+    if(Oms_Timer_Swich.Oms100ms_cnt>1000)
+    {
+      Oms_Timer_Swich.Oms100ms_int_flag = 1;
+      Oms_Timer_Swich.Oms100ms_cnt = 0;
+    }
+
+
+  GpioDataRegs.GPACLEAR.bit.GPIOA14 = 1;
+  ClcADCISR_ACK();
+
+///**********************************************************///
+    DINT;
+    PieCtrlRegs.PIEIER1.all =  TempPIEIER;
+///**********************************************************///
 }
 
 /********************************************************************************************
@@ -467,83 +569,8 @@ interrupt void MainISR(void)
 ********************************************************************************************/
 interrupt void Timer1msISR(void)
 {
-    static uint16 RS422_cnt = 0;
+ //   GpioDataRegs.GPASET.bit.GPIOA13 = 1;
     ClcTimer1msISR_ACK();
-    StateTable[g_cntrState.event][g_cntrState.state]();
-    Read_adc();
-    Oms_int_flag = 1;
-    //上电后8S计时，8S内不判断串口故障；
-    if(RS422_cnt<8000)
-    {
-        RS422_cnt++;
-    }else
-    {
-        RS422_cnt = 8000;
-        //允许上传通讯故障；
-        RS422_FLAG =  1;
-    }
-// 判断PWM何时使能，配合状态机修改
-    if(1 == GlobleFlag.b_PWMDisEn)
-    {
-        DisablePWM();                 //关闭PWM模块输出
-        GlobleFlag.b_PWMDisEn = 0;    //完成相应的操作后将事件标志位清零,LYF,ZXY,XDX
-    }
-
-    if (1 == GlobleFlag.b_PWMEn)
-    {
-        //使能前先复位默认占空比50%,LYF,ZXY,XDX
-        UpdatePWM_Duty(937, 937, 937);
-        EnablePWM();             //使能PWM模块输出
-        GlobleFlag.b_PWMEn = 0;
-    }
-
-    // Init状态进行初始化
-    if(TRUE == GlobleFlag.b_InitParamEn)                             //检测ACR初始化标志位
-    {
-        /*ACR参数初始化*/
-        InitACR_Param_D(&AcrPI_D);                                     //初始化ACR参数
-        InitACR_Param_Q(&AcrPI_Q);
-
-        InitWD_Param(&PID_fw);
-
-        /*ASR参数初始化*/
-        InitASR_Param(&AsrPI);
-        InitSlewPerSeconds(&Speed_Ramp, 1000);
-        g_SpeedSlope_open = 1000;           //速度斜坡
- //       g_SpeedSlope_close = 9000;         //速度斜坡  20240426  魏旭来4500更改为9000，为解决280V电源电压下启动失败问题
-        /*滤波器参数初始化*/
-        g_Filter_a = 1147;    //0.07,IQ14
-        InitRC16Filter(&Speed_Filter, g_Filter_a);
-
-        InitSMO_Param(&SMO);
-        InitPLL_Param(&PLL);
-
-        ResetSpeedCalc(pMTParam->RV_PolePairs);                      // 初始化速度队列
-        GlobleFlag.b_InitParamEn = 0;                                //清除ACR初始化标志位
-
-    }
-    // 在Ready状态中清理PI参数
-    if(TRUE == GlobleFlag.b_ClrParamEn)
-    {
-        ClearACR_Param(&AcrPI_D);//清除ACR积分项
-        ClearACR_Param(&AcrPI_Q);
-
-        ClearWD_Param(&PID_fw);
-
-        ClearASR_Param(&AsrPI);
-        ClearPLL_Param(&PLL);
-        Rslvr.speed = 0;
-        ResetSpeedCalc(pMTParam->RV_PolePairs);
-
-//        清除上位机收到的数据，测试用
-        AsrPI.Speed_Ref = 0;
-        IFtoSMO_Switch = 0;
-        GlobleFlag.b_ClrParamEn = 0;
-  //      g_AngleDiff = 0;   //刘伟20240419增加   为解决故障停机后会启动失败
-        idc_flag_gj001 = 0;
-        POWER_LIM_FLAG = 0;//刘伟20240419增加   当故障停机前处于限功率时，故障停机后启动加速度会变成1000
-    }
-
 }
 
 /********************************************************************************************
@@ -562,11 +589,6 @@ interrupt void Timer1msISR(void)
 interrupt void Timer10msISR(void)
 {
     //TODO
-    if(LowVolFlagDelay==0)
-        LowVolFlagDelay = 0;
-    else
-        LowVolFlagDelay--;
-
     ClcTimer10msISR_ACK();
 }
 
@@ -583,53 +605,17 @@ interrupt void Timer10msISR(void)
 ********************************************************************************************/
 interrupt void Timer100msISR(void)
 {
-    if(1 == GlobleFlag.b_ThetaLocationEn)
-    {
-        //刘伟20240419增加   定位阶段相电流采集
-        iau0 = (sint16)(((sint32)(AdcSampVal.IaRead - AdcSampVal.IaMeasOffset)*154)>>10);
-        ibu0 = 0-(AdcSampVal.IaRead - AdcSampVal.IaMeasOffset)-(AdcSampVal.IcRead - AdcSampVal.IcMeasOffset);
-        ibu0 = (sint16)(((sint32)(ibu0)*154)>>10);
-        icu0 = (sint16)(((sint32)(AdcSampVal.IcRead - AdcSampVal.IcMeasOffset)*154)>>10);
-       // 进行初始角度定位
-//#if DEBUG_EN
-//        if(Protocal_Swich.b_LRloadEn == 0)
-//        {
-//#endif
-//           if(V28_cnt==0)
-//           {
-//               V28_cnt++;
-//               GpioDataRegs.GPASET.bit.GPIOA11 = 1;  //使能V28_S
-//           }
-//           else
-//           {
-//               s_count ++;
-//               if(1 <= s_count)
-//               {
-//                   EnablePWM();
-//                   ThetaLocation(LOC_VOLTAGE);      // 给定参数为定位Ud 定位完将清零
-//                   s_count = 0;
-//               }
-//            }
-//#if DEBUG_EN
-//        }
-//        else
-//        {
-//            GpioDataRegs.GPASET.bit.GPIOA11 = 1;  //使能V28_S
-            DRIVER_POWER_ENABLE;
-            GlobleFlag.b_ThetaLocationEn = 0;
-//        }
-//#endif
-    }
     ClcTimer100msISR_ACK();
-    RS422Work();
 }
 
 interrupt void FaultISR(void)
 {
-//    run_selfstop();
-//    errors1 |= 0x0002;       //周期BIT故障位
-//    errors1 |= 0x0040;       //严重故障位
-//    errors2 |= 0x0008;       //相电流过流故障位
+    run_selfstop();
+
+    errors1 |= 0x0002;       //周期BIT故障位
+    errors1 |= 0x0040;       //严重故障位
+    errors2 |= 0x0008;       //相电流过流故障位
+
     PieCtrlRegs.PIEIER1.bit.INTx4 = 1;
     PieCtrlRegs.PIEACK.all |= PIEACK_GROUP1;
 }
@@ -674,9 +660,8 @@ void run_alarm_1(void)//100us
             run_selfstop();
             iac_stop_cnt = 0;
             errors1 |= 0x0002;       //周期BIT故障位
-            errors1 |= 0x0040;       //严重故障位
+//            errors1 |= 0x0040;       //严重故障位
             errors2 |= 0x0008;       //相电流过流故障位
-
         }
     }else
     {
@@ -684,35 +669,7 @@ void run_alarm_1(void)//100us
     }
     if(RS422_FLAG==1)
     {
-#if !DEBUG_EN
-        //增加欠压停机保护；
-        if((AdcSampVal.ADC_270vRead < 1005))    //变量不能滤波140V
-        {
-           run_selfstop();
-           errors1 |= 0x0002;        //周期BIT故障位
-           errors2 |= 0x0004;        //欠压故障位
 
-
-        }
-        else if((AdcSampVal.ADC_270vRead < 1364))    //变量不能滤波190V
-        {
-//           run_selfstop();
-           errors1 |= 0x0002;        //周期BIT故障位
-           errors2 |= 0x0004;        //欠压故障位
-           run_JE();
-
-        }
-        else if((AdcSampVal.ADC_270vRead > 2441))     //340V
-        {
-   //         errors1 |= 0x0002;   //周期BIT故障
-   //         errors2 |= 0x0002;   //过压告警
-   //         run_JE();            //降额运行;
-        }
-        else
-        {
-
-        }
-#endif
     }
 
 }
@@ -905,7 +862,7 @@ void run_alarm_2(void)  //1ms
      in_2 = (((uint32)in_1*g_k_RIbase_Smp2PU*5)>>13);
      in_3 = ((uint32)ACPower*307)>>10;
      in_4 = (((uint32)Is_Lim*Is_Lim)>>13)>>6;//IS达到电流限幅的0.125倍启用失步保护
-     test0003 = in_4;
+//     test0003 = in_4;
     if ((in_2 >= in_3) && (TRUE == GlobleFlag.b_RunFOC) && (in_1>=in_4))
 //    if ((in_2 >= in_3) && (TRUE == GlobleFlag.b_RunFOC))
     {
@@ -1192,6 +1149,8 @@ void run_alarm_2(void)  //1ms
        }
        else
        {
+
+//           GpioDataRegs.GPACLEAR.bit.GPIOA14 = 1;
            //检测参数正常，清除故障及标志，停机保护恢复。
            //母线过流恢复
              if(Idc_up<160)
@@ -1282,12 +1241,11 @@ void Read_adc(void)
     static uint16 temp_c_cnt = 0;
     static uint16 Idc_Cnt = 0;
     static uint16 Idc_sum = 0;
-    static uint16 idc_zero_flag = 0;
-    static uint16 idc_zero_cnt = 0;
-    static uint16 idc_zero_sum = 0;
-    static uint16 idc_zero = 0;
+
+
 
     udc0 = (sint16)(((sint32)(AdcSampVal.ADC_270vRead)*71)>>9);   //---49----317A原始
+//    udc0 = 270;
     static sint16 Udc1_cnt =0;
     static sint16 Udc1_sum =0;
     if(Udc1_cnt < 16)
@@ -1302,23 +1260,9 @@ void Read_adc(void)
     }
     UDC_Temp = Udc_up;              //上传值
 
-    if(idc_zero_flag==0)
-    {
-        if(idc_zero_cnt<8)
+        if((AdcSampVal.ImRead>AdcSampVal.ImMeasOffset)&&(PowerOnDelayFlag == 1))
         {
-            idc_zero_cnt++;
-            idc_zero_sum += AdcSampVal.ImRead;
-        }else
-        {
-            idc_zero_flag = 1;
-            idc_zero = idc_zero_sum>>3;
-        }
-    }
-    if(idc_zero_flag==1)
-    {
-        if(AdcSampVal.ImRead>idc_zero)
-        {
-            idc0 = (sint16)(((sint32)(AdcSampVal.ImRead-idc_zero)*154)>>10);
+            idc0 = (sint16)(((sint32)(AdcSampVal.ImRead-AdcSampVal.ImMeasOffset)*154)>>10);
             //Idc_tmp = Idc_tmp + ((idc0-Idc_tmp + 1)>>1);
         }else
         {
@@ -1334,7 +1278,6 @@ void Read_adc(void)
             Idc_up = Idc_sum>>5;
            Idc_sum = 0;
         }
-    }
     //温度求平均
     static uint16 c_tmpr = 0;
     static sint16 c_tmprup = 0;
@@ -1549,14 +1492,9 @@ void run_JE(void)
 void speed_set(void)
 {
 /**************实时功率计算***************/
- //   if(Udc_up>280)
- //   {
-        ACPower_Temp = Udc_up*Idc_up;               //运行功率计算
-//    ACPower_Temp = 270*Idc_up;               //运行功率计算
- //   }else
- //   {
- //       ACPower_Temp = StateTest.HighVolt270*Idc_up;//运行功率计算
- //   }
+
+    ACPower_Temp = Udc_up*Idc_up;               //运行功率计算
+
 
     ACPower += ((ACPower_Temp - ACPower)>>3);
     if(ACPower<0)
@@ -1570,15 +1508,11 @@ void speed_set(void)
           {
               if((Motor_Number==1)||(Motor_Number==2)||(Motor_Number==3))
               {
-                  //SpeedCommond(6950);//刘伟20220812新乡注释
-                  //ACPowerLim = 10530;
                   SpeedCommond(7350);//刘伟20220812新乡增加
                   ACPowerLim = 8600;
               }
               if((Motor_Number==4)||(Motor_Number==5)||(Motor_Number==6))       //低档
               {
-                  //SpeedCommond(7400); //刘伟20220812新乡注释
-                  //ACPowerLim = 10500;
                   SpeedCommond(7500);//刘伟20220812新乡增加
                   ACPowerLim = 11300;
               }
@@ -1592,14 +1526,11 @@ void speed_set(void)
           {
               if((Motor_Number==1)||(Motor_Number==2)||(Motor_Number==3))
               {
-                   //SpeedCommond(8050);//刘伟20220812新乡注释
                    SpeedCommond(8450);
                    ACPowerLim = 12825;
               }
               if((Motor_Number==4)||(Motor_Number==5)||(Motor_Number==6))
               {
-                  //SpeedCommond(7800);//刘伟20220812新乡注释
-                  //ACPowerLim = 12500;
                   SpeedCommond(7900);//刘伟20220812新乡增加
                   ACPowerLim = 13000;//12825用户处对应2.72KW,20220812日调试参数13200，高温下可能会超2.8KW，2022年8月17日更改为13000
               }
@@ -1618,32 +1549,11 @@ void speed_set(void)
               {
                    SpeedCommond(10800);
                    ACPowerLim = 16875;
-            //       ACPowerLim = 17100;//
-
               }
               if((Motor_Number==4)||(Motor_Number==5)||(Motor_Number==6))
               {
                    SpeedCommond(9250);//liuwei 20220811新乡修改  8900-9250
-  //                 ACPowerLim = 18900;//14
-   //                ACPowerLim = 19000;//14.1
-    //               ACPowerLim = 19100;//14.2
-   //                ACPowerLim = 19200;//14.3
-   //                ACPowerLim = 19300;//14.4
-   //                ACPowerLim = 19400;//14.5
-   //                ACPowerLim = 19500;//14.6
-   //                ACPowerLim = 19600;//14.7
-   //                ACPowerLim = 19700;//14.8
-                     ACPowerLim = 19800;//14.9   liuwei20220811新乡修改
-   //                ACPowerLim = 19900;//15
-//                   ACPowerLim = 20000;//15.1
-  //                 ACPowerLim = 20100;//15.1
-    //               ACPowerLim = 20200;//15.1
-//                   ACPowerLim = 20300;//15.1   liuwei20220811zhushi
-  //                 ACPowerLim = 20400;//15.1
-   //                ACPowerLim = 20500;//15.1
-   //                ACPowerLim = 20600;//15.1
-   //                ACPowerLim = 20700;//15.1
-   //                ACPowerLim = 20800;//15.1
+                   ACPowerLim = 19800;//14.9   liuwei20220811新乡修改
               }
               if((Motor_Number==7)||(Motor_Number==8))
               {

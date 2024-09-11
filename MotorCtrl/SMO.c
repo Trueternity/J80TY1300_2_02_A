@@ -24,8 +24,8 @@
 
 //uint16 SmoVS_temp = 0;
 //extern uint16 LowVolFlag;
-sint16 test0003 = 0;
-sint16 test0004 = 0;
+//sint16 test0003 = 0;
+//sint16 test0004 = 0;
 
 //·ûºÅº¯Êısign£¬Êä³öQ14
 sint16 SignFcn(sint16 data)

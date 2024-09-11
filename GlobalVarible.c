@@ -105,7 +105,7 @@ uint16 Read_eprom_flag = 0;
 uint16 Write_eprom_flag = 0;
 
 uint16 Adc_c = 0;
-uint16 Oms_int_flag = 0;
+//uint16 Oms1ms_int_flag = 0;
 _iq Adc_k = 0;
 
 uint16 IF_CURRENT = 0;
@@ -141,4 +141,6 @@ PLL_STRUCT         PLL = PLL_CONST_DEFAULTS;
 PROTOCALFLAG_STRUCT Protocal_Swich = PROTOCALFLAG_STRUCT_DEFULT;
 PARAMETER_REV_STRUCT ProtocalParRev422 = PARAMETER_REV_STRUCT_DEFULT;
 #endif
+
+OMS_TIMER_STRUCT Oms_Timer_Swich = OMS_TIMER_STRUCT_DEFULT;
 

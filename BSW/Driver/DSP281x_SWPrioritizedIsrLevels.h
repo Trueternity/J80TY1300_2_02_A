@@ -81,22 +81,22 @@ extern "C" {
 // 1  = highest priority
 // ...
 // 16 = lowest priority
-#define	INT1PL      2        // Group1 Interrupts (PIEIER1)
-#define	INT2PL      1        // Group2 Interrupts (PIEIER2)
-#define	INT3PL      4        // Group3 Interrupts (PIEIER3)
-#define	INT4PL      2        // Group4 Interrupts (PIEIER4)
-#define	INT5PL      2        // Group5 Interrupts (PIEIER5)
-#define	INT6PL      3        // Group6 Interrupts (PIEIER6)
+#define	INT1PL      1        // Group1 Interrupts (PIEIER1)
+#define	INT2PL      0        // Group2 Interrupts (PIEIER2)
+#define	INT3PL      0        // Group3 Interrupts (PIEIER3)
+#define	INT4PL      0        // Group4 Interrupts (PIEIER4)
+#define	INT5PL      0        // Group5 Interrupts (PIEIER5)
+#define	INT6PL      0        // Group6 Interrupts (PIEIER6)
 #define	INT7PL      0        // reserved
 #define	INT8PL      0        // reserved
 #define	INT9PL      3        // Group9 Interrupts (PIEIER9)
 #define	INT10PL     0        // reserved
 #define	INT11PL     0        // reserved
 #define	INT12PL     0        // reserved
-#define	INT13PL     4        // XINT3
-#define	INT14PL     4        // INT14 (TINT2)
-#define	INT15PL     4        // DATALOG
-#define	INT16PL     4        // RTOSINT
+#define	INT13PL     0        // XINT3
+#define	INT14PL     0        // INT14 (TINT2)
+#define	INT15PL     0        // DATALOG
+#define	INT16PL     0        // RTOSINT
 
 //-------------------------------------------------------------------------------
 // Set "Group" Interrupt Priority Level (PIEIER1 to PIEIER12 registers):
@@ -133,57 +133,57 @@ extern "C" {
 // ...
 // 8  = lowest priority
 //
-#define	G11PL       7        // PDPINTA (EV-A)
-#define	G12PL       6        // PDPINTB (EV-B)
+#define	G11PL       0        // PDPINTA (EV-A)
+#define	G12PL       0        // PDPINTB (EV-B)
 #define	G13PL       0        // reserved
 #define	G14PL       1        // XINT1   (External)
-#define	G15PL       3        // XINT2   (External)
-#define	G16PL       2        // ADCINT  (ADC)
-#define	G17PL       1        // TINT0   (CPU Timer 0)
-#define	G18PL       5        // WAKEINT (WD/LPM)
+#define	G15PL       2        // XINT2   (External)
+#define	G16PL       3        // ADCINT  (ADC)
+#define	G17PL       0        // TINT0   (CPU Timer 0)
+#define	G18PL       0        // WAKEINT (WD/LPM)
 
-#define	G21PL       4        // CMP1INT (EV-A)
-#define	G22PL       3        // CMP2INT (EV-A)
-#define	G23PL       2        // CMP3INT (EV-A)
-#define	G24PL       1        // T1PINT  (EV-A)
-#define	G25PL       5        // T1CINT  (EV-A)
-#define	G26PL       6        // T1UFINT (EV-A)
-#define	G27PL       7        // T1OFINT (EV-A)
+#define	G21PL       0        // CMP1INT (EV-A)
+#define	G22PL       0        // CMP2INT (EV-A)
+#define	G23PL       0        // CMP3INT (EV-A)
+#define	G24PL       0        // T1PINT  (EV-A)
+#define	G25PL       0        // T1CINT  (EV-A)
+#define	G26PL       0        // T1UFINT (EV-A)
+#define	G27PL       0        // T1OFINT (EV-A)
 #define	G28PL       0        // reserved
 
-#define	G31PL       4        // T2PINT  (EV-A)
-#define	G32PL       1        // T2CINT  (EV-A)
-#define	G33PL       1        // T2UFINT (EV-A)
-#define	G34PL       2        // T2OFINT (EV-A)
-#define	G35PL       2        // CAPINT1 (EV-A)
-#define	G36PL       1        // CAPINT2 (EV-A)
-#define	G37PL       3        // CAPINT3 (EV-A)
+#define	G31PL       0        // T2PINT  (EV-A)
+#define	G32PL       0        // T2CINT  (EV-A)
+#define	G33PL       0        // T2UFINT (EV-A)
+#define	G34PL       0        // T2OFINT (EV-A)
+#define	G35PL       0        // CAPINT1 (EV-A)
+#define	G36PL       0        // CAPINT2 (EV-A)
+#define	G37PL       0        // CAPINT3 (EV-A)
 #define	G38PL       0        // reserved
 
-#define	G41PL       2        // CMP4INT (EV-B)
-#define	G42PL       1        // CMP5INT (EV-B)
-#define	G43PL       3        // CMP6INT (EV-B)
-#define	G44PL       3        // T3PINT  (EV-B)
-#define	G45PL       2        // T3CINT  (EV-B)
-#define	G46PL       2        // T3UFINT (EV-B)
-#define	G47PL       1        // T3OFINT (EV-B)
+#define	G41PL       0        // CMP4INT (EV-B)
+#define	G42PL       0        // CMP5INT (EV-B)
+#define	G43PL       0        // CMP6INT (EV-B)
+#define	G44PL       0        // T3PINT  (EV-B)
+#define	G45PL       0        // T3CINT  (EV-B)
+#define	G46PL       0        // T3UFINT (EV-B)
+#define	G47PL       0        // T3OFINT (EV-B)
 #define	G48PL       0        // reserved
 
-#define	G51PL       1        // T4PINT  (EV-B)
-#define	G52PL       7        // T4CINT  (EV-B)
-#define	G53PL       2        // T4UFINT (EV-B)
-#define	G54PL       6        // T4OFINT (EV-B)
-#define	G55PL       5        // CAPINT4 (EV-B)
-#define	G56PL       6        // CAPINT5 (EV-B)
-#define	G57PL       7        // CAPINT6 (EV-B)
+#define	G51PL       0        // T4PINT  (EV-B)
+#define	G52PL       0        // T4CINT  (EV-B)
+#define	G53PL       0        // T4UFINT (EV-B)
+#define	G54PL       0        // T4OFINT (EV-B)
+#define	G55PL       0        // CAPINT4 (EV-B)
+#define	G56PL       0        // CAPINT5 (EV-B)
+#define	G57PL       0        // CAPINT6 (EV-B)
 #define	G58PL       0        // reserved
 
-#define	G61PL       3        // SPIRXINTA (SPI-A)
-#define	G62PL       1        // SPITXINTA (SPI-A)
+#define	G61PL       0        // SPIRXINTA (SPI-A)
+#define	G62PL       0        // SPITXINTA (SPI-A)
 #define	G63PL       0        // reserved
 #define	G64PL       0        // reserved
-#define	G65PL       2        // MRINTA (McBSP-A)
-#define	G66PL       1        // MXINTA (McBSP-A)
+#define	G65PL       0        // MRINTA (McBSP-A)
+#define	G66PL       0        // MXINTA (McBSP-A)
 #define	G67PL       0        // reserved
 #define	G68PL       0        // reserved
 
@@ -206,11 +206,11 @@ extern "C" {
 #define	G88PL       0        // reserved
 
 #define	G91PL       1        // SCIRXINTA (SCI-A)
-#define	G92PL       5        // SCITXINTA (SCI-A)
-#define	G93PL       3        // SCIRXINTB (SCI-B)
-#define	G94PL       4        // SCITXINTB (SCI-B)
-#define	G95PL       1        // ECAN0INTA (ECAN-A)
-#define	G96PL       1        // ECAN1INTA (ECAN-A)
+#define	G92PL       1        // SCITXINTA (SCI-A)
+#define	G93PL       1        // SCIRXINTB (SCI-B)
+#define	G94PL       1        // SCITXINTB (SCI-B)
+#define	G95PL       0        // ECAN0INTA (ECAN-A)
+#define	G96PL       0        // ECAN1INTA (ECAN-A)
 #define	G97PL       0        // reserved
 #define	G98PL       0        // reserved
 

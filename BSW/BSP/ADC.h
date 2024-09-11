@@ -51,6 +51,8 @@ typedef struct ADCSAMPLE_STRUCT_DEF{
     sint16 TmptMeas;         // 输出：温度Tmpt测量值 (Q15)
 
     sint16 ImRead;           // 参数：母线电流ADC读取值 (Q13)
+    sint16 ImMeasOffset;     // 参数：母线电流Ic偏差 (Q15)
+    sint16 ImMeas;           // 输出：母线电流Ic测量值 (Q15)
     sint16 ADC_PTSHRead;
     sint16 ADC_M_PTSHRead;
     sint16 ADC_12VFRead;           // 参数：母线电流ADC读取值 (Q13)
