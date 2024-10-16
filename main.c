@@ -160,6 +160,8 @@ sint16 Is_Lim = 3145;
 uint16 PowerOnInitCnt = 0;
 uint16 PowerOnInitDone = 0;
 uint16 PowerOnDelayFlag = 0;
+uint16 CycleSelfCheckEn = 0;
+uint16 CycleSelfCheckCnt = 0;
 /********************************/
 
 extern sint16 m_UdFeed;//D轴前馈量
@@ -275,8 +277,10 @@ void main(void)
        if(Oms_Timer_Swich.Oms1ms_int_flag == 1)
        {
             Oms_Timer_Swich.Oms1ms_int_flag = 0;
-
-            Read_adc();
+            if(CycleSelfCheckEn)
+            {
+              Read_adc();
+            }
 
             if ((motor_flag == 1) && (Write_eprom_flag == 0))
             {
@@ -430,10 +434,12 @@ void externalInterruptInit() {
 
 interrupt void externalInterruptIsr() {
     run_selfstop();
-
+  if(CycleSelfCheckEn==1)
+  {
     errors1 |= 0x0002;     //周期BIT故障
     errors1 |= 0x0040;     //严重故障
     errors2 |= 0x0001;     //母线过流停机
+  }
 
     PieCtrlRegs.PIEIER1.bit.INTx5 = 1;
     PieCtrlRegs.PIEACK.all |= PIEACK_GROUP1;
@@ -464,10 +470,16 @@ interrupt void MainISR(void)
    EINT;   // Enable Global interrupt INTM
 ///**********************************************************///
    PowerOnInitCnt++;
-   if(PowerOnInitCnt>=2000)
+   if(PowerOnInitCnt>=30000)
    {
-       PowerOnInitCnt = 2000;
+       PowerOnInitCnt = 30000;
        PowerOnInitDone = 1;
+   }
+   CycleSelfCheckCnt++;
+   if(CycleSelfCheckCnt>=20000)
+   {
+       CycleSelfCheckCnt = 20000;
+       CycleSelfCheckEn = 1;
    }
 
    GpioDataRegs.GPASET.bit.GPIOA14 = 1;
@@ -503,8 +515,8 @@ interrupt void MainISR(void)
         SMO.Smo_F = ProtocalParRev422.SMOF;
         SMO.Smo_G = ProtocalParRev422.SMOG;
         SMO.Smo_Ksw = ProtocalParRev422.SMOKSW;
-//        SMO.SmoVol_fc = ProtocalParRev422.Volfc;
-        g_AngleDiff = ProtocalParRev422.Volfc;
+        SMO.SmoVol_fc = ProtocalParRev422.Volfc;
+//        g_AngleDiff = ProtocalParRev422.Volfc;
         IF_CURRENT = ProtocalParRev422.StartIF;
  //       g_AngleDiff = ProtocalParRev422.StartIF;
 
@@ -523,7 +535,10 @@ interrupt void MainISR(void)
         ResetSpeedCalc(1);
     }
     //程序保护及故障停机 ；
-    run_alarm_1();
+    if(1==CycleSelfCheckEn)
+    {
+      run_alarm_1();
+    }
   }
 //    GpioDataRegs.GPACLEAR.bit.GPIOA11 = 1;
 
@@ -611,10 +626,12 @@ interrupt void Timer100msISR(void)
 interrupt void FaultISR(void)
 {
     run_selfstop();
-
-    errors1 |= 0x0002;       //周期BIT故障位
-    errors1 |= 0x0040;       //严重故障位
-    errors2 |= 0x0008;       //相电流过流故障位
+    if(CycleSelfCheckEn==1)
+    {
+      errors1 |= 0x0002;       //周期BIT故障位
+      errors1 |= 0x0040;       //严重故障位
+      errors2 |= 0x0008;       //相电流过流故障位
+    }
 
     PieCtrlRegs.PIEIER1.bit.INTx4 = 1;
     PieCtrlRegs.PIEACK.all |= PIEACK_GROUP1;
@@ -662,6 +679,9 @@ void run_alarm_1(void)//100us
             errors1 |= 0x0002;       //周期BIT故障位
 //            errors1 |= 0x0040;       //严重故障位
             errors2 |= 0x0008;       //相电流过流故障位
+            iau0 = 0;
+            ibu0 = 0;
+            icu0 = 0;
         }
     }else
     {
@@ -993,23 +1013,43 @@ void run_alarm_2(void)  //1ms
        }
      if(RS422_FLAG==1)              //上电后延时判断；
       {
-          if(Udc_up<190)
-          {
-              //if(udc_flag3<48)
-              //{
-              //  udc_flag3++;
-              //}else
-              //{
-              //  udc_flag3 = 0;
-                  errors1 |= 0x0002; //周期BIT故障
-                  errors2 |= 0x0004; //欠压告警
-                  run_JE();//降额运行;
-             // }
-          }
-          else
-          {
-              //udc_flag3 = 0;
-          }
+         if(Udc_up<190)
+         {
+             if(udc_flag3<100)
+             {
+               udc_flag3++;
+             }else
+             {
+               udc_flag3 = 0;
+               errors1 |= 0x0002; //周期BIT故障
+               errors2 |= 0x0004; //欠压告警
+             }
+                 run_JE();//降额运行;
+//                 run_selfstop();
+         }
+         else
+         {
+             udc_flag3 = 0;
+         }
+
+         if(Udc_up<160)
+         {
+             if(udc_flag4<3)
+             {
+               udc_flag4++;
+             }else
+             {
+               udc_flag4 = 0;
+//                  errors1 |= 0x0002; //周期BIT故障
+//                  errors2 |= 0x0004; //欠压告警
+//                  run_JE();//降额运行;
+                 run_selfstop();
+             }
+         }
+         else
+         {
+             udc_flag4 = 0;
+         }
       }
 /*----------停机保护-------------*/
      if(Idc_up>180)             //32A

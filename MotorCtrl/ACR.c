@@ -461,6 +461,7 @@ void StartSensorless(void)
 //    static boolean LocationFinish = 0;
     static uint16 m_sector_cnt = 0;
     static sint16 FW_angle_rad = 0;
+    static uint16 OpenCloseTimerout = 0;
     sint32 In1_2= 0, In2_2= 0;
     sint16 Id_Ref_Temp = 0;
 
@@ -801,13 +802,21 @@ void StartSensorless(void)
 //           AcrPI_D.I_Ref = 0;
         }
         //自动切换程序
-        if ((Abs(AsrPI.Speed_Ramp - PLL.PllESpeed_M) < 50)
-                && (IFtoSMO_Switch == 0) && (s_SwitchDelay >= CUT_KEEPTIME))
+        if ((IFtoSMO_Switch == 0) && (s_SwitchDelay >= CUT_KEEPTIME))
+        {
+            OpenCloseTimerout++;
+        }
+        else
+        {
+            OpenCloseTimerout = 0;
+        }
+        if (((Abs(AsrPI.Speed_Ramp - PLL.PllESpeed_M) < 50)
+                && (IFtoSMO_Switch == 0) && (s_SwitchDelay >= CUT_KEEPTIME))||(OpenCloseTimerout>=200))
         {
             //未切换到闭环且估算电机速度和给定速度之差小于50的情况下，在切换点保持设定时间后，切换计数器开始计数
             s_SwitchCaseCnt++;
             //保持上述情况稳定运行20ms左右后开始切换闭环
-            if (s_SwitchCaseCnt >= 20)
+            if ((s_SwitchCaseCnt >= 20)||(OpenCloseTimerout>=200))
             {
 
   //**********************************速度环输出赋给初值***************************************//
@@ -823,6 +832,7 @@ void StartSensorless(void)
                //各计数器清零，方便下次切换
                s_SwitchDelay = 0;
                s_SwitchCaseCnt = 0;
+               OpenCloseTimerout = 0;
 
                m_sector = 0;
                m_sector_cnt = 0;
