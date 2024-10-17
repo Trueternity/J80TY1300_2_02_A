@@ -149,11 +149,11 @@ void SendHost_Data(Tx_Data *Data)
         SendArray[21] = 0;
 
         SendArray[22] = 0x41;
-        SendArray[23] = 0x00;
+        SendArray[23] = 0x01;
 
         SendArray[24] = 24;
         SendArray[25] = 9;
-        SendArray[26] = 9;
+        SendArray[26] = 21;
 
         for(i=0;i<27;i++)
         {

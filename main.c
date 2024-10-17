@@ -1015,7 +1015,7 @@ void run_alarm_2(void)  //1ms
       {
          if(Udc_up<190)
          {
-             if(udc_flag3<100)
+             if(udc_flag3<2)
              {
                udc_flag3++;
              }else
@@ -1023,8 +1023,9 @@ void run_alarm_2(void)  //1ms
                udc_flag3 = 0;
                errors1 |= 0x0002; //周期BIT故障
                errors2 |= 0x0004; //欠压告警
+               run_JE();//降额运行;
              }
-                 run_JE();//降额运行;
+ //                run_JE();//降额运行;
 //                 run_selfstop();
          }
          else
@@ -1040,8 +1041,8 @@ void run_alarm_2(void)  //1ms
              }else
              {
                udc_flag4 = 0;
-//                  errors1 |= 0x0002; //周期BIT故障
-//                  errors2 |= 0x0004; //欠压告警
+                  errors1 |= 0x0002; //周期BIT故障
+                  errors2 |= 0x0004; //欠压告警
 //                  run_JE();//降额运行;
                  run_selfstop();
              }
