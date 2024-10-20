@@ -160,8 +160,8 @@ sint16 Is_Lim = 3145;
 uint16 PowerOnInitCnt = 0;
 uint16 PowerOnInitDone = 0;
 uint16 PowerOnDelayFlag = 0;
-uint16 CycleSelfCheckEn = 0;
-uint16 CycleSelfCheckCnt = 0;
+//uint16 CycleSelfCheckEn = 0;
+//uint16 CycleSelfCheckCnt = 0;
 /********************************/
 
 extern sint16 m_UdFeed;//D轴前馈量
@@ -277,10 +277,10 @@ void main(void)
        if(Oms_Timer_Swich.Oms1ms_int_flag == 1)
        {
             Oms_Timer_Swich.Oms1ms_int_flag = 0;
-            if(CycleSelfCheckEn)
-            {
+  //          if(CycleSelfCheckEn)
+  //          {
               Read_adc();
-            }
+  //          }
 
             if ((motor_flag == 1) && (Write_eprom_flag == 0))
             {
@@ -434,12 +434,12 @@ void externalInterruptInit() {
 
 interrupt void externalInterruptIsr() {
     run_selfstop();
-  if(CycleSelfCheckEn==1)
-  {
+//  if(CycleSelfCheckEn==1)
+//  {
     errors1 |= 0x0002;     //周期BIT故障
     errors1 |= 0x0040;     //严重故障
     errors2 |= 0x0001;     //母线过流停机
-  }
+ // }
 
     PieCtrlRegs.PIEIER1.bit.INTx5 = 1;
     PieCtrlRegs.PIEACK.all |= PIEACK_GROUP1;
@@ -470,17 +470,17 @@ interrupt void MainISR(void)
    EINT;   // Enable Global interrupt INTM
 ///**********************************************************///
    PowerOnInitCnt++;
-   if(PowerOnInitCnt>=30000)
+   if(PowerOnInitCnt>=2000)
    {
-       PowerOnInitCnt = 30000;
+       PowerOnInitCnt = 2000;
        PowerOnInitDone = 1;
    }
-   CycleSelfCheckCnt++;
-   if(CycleSelfCheckCnt>=20000)
-   {
-       CycleSelfCheckCnt = 20000;
-       CycleSelfCheckEn = 1;
-   }
+//   CycleSelfCheckCnt++;
+//   if(CycleSelfCheckCnt>=20000)
+//   {
+//       CycleSelfCheckCnt = 20000;
+//       CycleSelfCheckEn = 1;
+//   }
 
    GpioDataRegs.GPASET.bit.GPIOA14 = 1;
 
@@ -535,10 +535,10 @@ interrupt void MainISR(void)
         ResetSpeedCalc(1);
     }
     //程序保护及故障停机 ；
-    if(1==CycleSelfCheckEn)
-    {
+//    if(1==CycleSelfCheckEn)
+ //   {
       run_alarm_1();
-    }
+ //   }
   }
 //    GpioDataRegs.GPACLEAR.bit.GPIOA11 = 1;
 
@@ -626,12 +626,12 @@ interrupt void Timer100msISR(void)
 interrupt void FaultISR(void)
 {
     run_selfstop();
-    if(CycleSelfCheckEn==1)
-    {
+ //   if(CycleSelfCheckEn==1)
+ //   {
       errors1 |= 0x0002;       //周期BIT故障位
       errors1 |= 0x0040;       //严重故障位
       errors2 |= 0x0008;       //相电流过流故障位
-    }
+ //   }
 
     PieCtrlRegs.PIEIER1.bit.INTx4 = 1;
     PieCtrlRegs.PIEACK.all |= PIEACK_GROUP1;
