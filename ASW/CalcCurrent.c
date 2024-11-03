@@ -17,7 +17,7 @@
 // 2.3------2020.10.26--更新CalcADC_IsInitVal函数，增加零点故障检测功能
 //***************************************************************************
 #include <CalcCurrent.h>
-
+extern uint16 SamZeroFin;
 
 /***********************************************************************
 * 函 数 名: CalcADC_IsInitVal()
@@ -92,7 +92,7 @@ boolean CalcADC_IsInitVal(ADCSAMPLE_STRUCT *p)
 
             GlobleFlag.b_InitADCSampValEn = FALSE;    //清除零点采样标志位
             GlobleFlag.b_PWMDisEn = 1;                //关闭PWM标志位
-
+            SamZeroFin = 1;
             m_IaInitVal = 0;                          // 零点计算值清零，防止下次计算多累加一次
             m_IcInitVal = 0;                          // 零点计算值清零，防止下次计算多累加一次
             m_IdcInitVal = 0;                          // 零点计算值清零，防止下次计算多累加一次

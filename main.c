@@ -169,6 +169,9 @@ extern sint16 m_UqFeed;//Q轴前馈量
 extern sint16 g_AngleDiff;
 
 uint16 LowVolFlag=0;
+uint16 DogEnFirst = 0;
+uint16 DogHoldEn = 1;
+uint16 SamZeroFin = 0;
 //uint16 LowVolFlagDelay=0;
 //#pragma CODE_SECTION(cpu_timer0_isr, "ramfuncs");
 //#pragma CODE_SECTION(MaiISR, "ramfuncs");
@@ -180,15 +183,16 @@ uint16 LowVolFlag=0;
 //extern Uint16 RamfuncsRunStart;
 
 void main(void)
- {
+{
 
 // Initialize System Control
     InitSysCtrl();
 
 // FLASH
 
-    MemCopy(&RamfuncsLoadStart,&RamfuncsLoadEnd,&RamfuncsRunStart);
-    MemCopy(&Flash28_API_LoadStart,&Flash28_API_LoadEnd,&Flash28_API_RunStart);
+    MemCopy(&RamfuncsLoadStart, &RamfuncsLoadEnd, &RamfuncsRunStart);
+    MemCopy(&Flash28_API_LoadStart, &Flash28_API_LoadEnd,
+            &Flash28_API_RunStart);
     InitFlash();
 
 // Initialize the PIE control registers to their default state.
@@ -197,34 +201,34 @@ void main(void)
 // Initialize the PIE vector table with pointers to the shell Interrupt
     InitPieVectTable();
 
-/******Initialize GPIO**********/
+    /******Initialize GPIO**********/
     InitGPIO();
 
     DRIVER_POWER_DISABLE;
 
-/******Initialize ADC**********/
+    /******Initialize ADC**********/
     InitADC3();
 
-/******Initialize SCI**********/
+    /******Initialize SCI**********/
     InitSCIA();
     InitSCIB();
-/******Initialize SPI**********/
+    /******Initialize SPI**********/
     InitSPI();
 
-/******Initialize PWM**********/
+    /******Initialize PWM**********/
     // 100us周期，3us死区， PWMgao有效
-    Initpwm(1000,210,TRUE);
+    Initpwm(1000, 210, TRUE);
     DisablePWM();
 
 //  GpioDataRegs.GPACLEAR.bit.GPIOA11 = 1;
     GpioDataRegs.GPACLEAR.bit.GPIOA14 = 1;
     GpioDataRegs.GPACLEAR.bit.GPIOA13 = 1;
 
-/******Initialize Timer0*******/
+    /******Initialize Timer0*******/
     InitCpuTimers();
     ConfigCpuTimer(&CpuTimer0, 150, 1000);
 
-/******Initialize EVB_Timer*******/
+    /******Initialize EVB_Timer*******/
 //    Init_Timer10ms();
 //    Init_Timer100ms();
     //FLASE相关参数定义
@@ -238,48 +242,63 @@ void main(void)
     Defult_State();
     //模拟量采集校正；
     Adc_Calibration0();
-   while(1)
-   {
-       // Standby状态 进行应用层故障检测  何时关闭呢？？？？需要一直判断 故障处理部分考虑？？
-       if(TRUE == GlobleFlag.b_DiagASWFaultEn)
-       {
-           // 在standby状态电流初始化采样中出现零点故障
-           if(FALSE == AdcInitDiag)
-           {
-               StateTest.FaultState = 2;  // 零点故障等级位LV2
-           }
-       }
-       if(Flash_Flag == 1)                               //仅执行一次，不允许在看门狗复位周期到之前，多次写FLASHB，
-         {
-           //关PWM及驱动电源；
-           command = 0;
-           DisablePWM();
+    while (1)
+    {
+        // Standby状态 进行应用层故障检测  何时关闭呢？？？？需要一直判断 故障处理部分考虑？？
+        if (TRUE == GlobleFlag.b_DiagASWFaultEn)
+        {
+            // 在standby状态电流初始化采样中出现零点故障
+            if (FALSE == AdcInitDiag)
+            {
+                StateTest.FaultState = 2;  // 零点故障等级位LV2
+            }
+        }
+        if (Flash_Flag == 1)                   //仅执行一次，不允许在看门狗复位周期到之前，多次写FLASHB，
+        {
+            //关PWM及驱动电源；
+            command = 0;
+            DisablePWM();
 
-              if(AFlag == 0)
-              {
+            if (AFlag == 0)
+            {
 //                   GpioDataRegs.GPASET.bit.GPIOA11 = 0;
-                  DRIVER_POWER_DISABLE;
-                   AFlag = 1;
-                   //写入后，读取，若不成功，则连续操作3次
-                   Flash_Write_Flag();
-              }
-           }
+                DRIVER_POWER_DISABLE;
+                AFlag = 1;
+                //写入后，读取，若不成功，则连续操作3次
+                Flash_Write_Flag();
+            }
+        }
+
+////*****************看门狗使能*********************************////
+        if ((DogEnFirst == 0) && (PowerOnInitDone == 1))
+        {
+            DogEnFirst = 1;
+            EALLOW;
+            SysCtrlRegs.WDCR = 0x002F;
+            EDIS;
+        }
 //*******************时间片轮循*********************************//
 //*******************100us时间周期******************************//
-       if(Oms_Timer_Swich.Oms100us_int_flag == 1)
-       {
-           Oms_Timer_Swich.Oms100us_int_flag = 0;
- //          Read_adc();
-       }
+        if (Oms_Timer_Swich.Oms100us_int_flag == 1)
+        {
+            Oms_Timer_Swich.Oms100us_int_flag = 0;
+            //          Read_adc();
+        }
 
 //*******************1ms时间周期*******************************//
-       static uint16 RS422_cnt = 0;
-       if(Oms_Timer_Swich.Oms1ms_int_flag == 1)
-       {
+        static uint16 RS422_cnt = 0;
+        if (Oms_Timer_Swich.Oms1ms_int_flag == 1)
+        {
             Oms_Timer_Swich.Oms1ms_int_flag = 0;
-            if(CycleSelfCheckEn)
+
+            if (DogHoldEn == 1)
             {
-              Read_adc();
+                KickDog();
+            }
+
+            if (CycleSelfCheckEn)
+            {
+                Read_adc();
             }
 
             if ((motor_flag == 1) && (Write_eprom_flag == 0))
@@ -366,26 +385,26 @@ void main(void)
                 POWER_LIM_FLAG = 0; //刘伟20240419增加   当故障停机前处于限功率时，故障停机后启动加速度会变成1000
             }
 
-       }
+        }
 //************************************************************//
 //*******************100ms时间周期*******************************//
-       if(Oms_Timer_Swich.Oms100ms_int_flag == 1)
-       {
-           GpioDataRegs.GPASET.bit.GPIOA13 = 1;
+        if (Oms_Timer_Swich.Oms100ms_int_flag == 1)
+        {
+            GpioDataRegs.GPASET.bit.GPIOA13 = 1;
 
-           Oms_Timer_Swich.Oms100ms_int_flag = 0;
-           if(1 == GlobleFlag.b_ThetaLocationEn)
-           {
-              // 进行初始角度定位
+            Oms_Timer_Swich.Oms100ms_int_flag = 0;
+            if (1 == GlobleFlag.b_ThetaLocationEn)
+            {
+                // 进行初始角度定位
                 DRIVER_POWER_ENABLE;
                 GlobleFlag.b_ThetaLocationEn = 0;
-           }
-           RS422Work();
+            }
+            RS422Work();
 
-           GpioDataRegs.GPACLEAR.bit.GPIOA13 = 1;
-       }
+            GpioDataRegs.GPACLEAR.bit.GPIOA13 = 1;
+        }
 //************************************************************//
-   }
+    }
 }
 
 
@@ -410,6 +429,7 @@ void Flash_Write_Flag()
         {
             //开启看门狗，复位，保持接收两包，以保证双口RAM数据能够发送完成
             EnableDog();
+            DogHoldEn = 0;
             j = 3;
         }
     }
@@ -495,7 +515,7 @@ interrupt void MainISR(void)
        (FALSE == GlobleFlag.b_PWMEn))                                  //检测初始化电流采样标志位
     {
         AdcInitDiag = CalcADC_IsInitVal(&AdcSampVal);                  //电流零点检测
-        if(TRUE == AdcInitDiag)
+        if(1 == SamZeroFin)
         {
             PowerOnDelayFlag = 1;
         }
