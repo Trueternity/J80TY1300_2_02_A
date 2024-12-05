@@ -467,8 +467,8 @@ void StartSensorless(void)
 
     g_ACRCNT ++;    // 电流环计算次数
 
-    AdcSampVal.IaMeas = (sint16)((((sint32)(AdcSampVal.IaRead - AdcSampVal.IaMeasOffset)) * g_k_Curr_SmpToPU) >> 10);  //已标幺，,LYF,ZXY,XDX 电流基值50A 标幺成Q13格式
-    AdcSampVal.IcMeas = (sint16)((((sint32)(AdcSampVal.IcRead - AdcSampVal.IcMeasOffset)) * g_k_Curr_SmpToPU) >> 10);  //已标幺,LYF,ZXY,XDX
+    AdcSampVal.IaMeas = -(sint16)((((sint32)(AdcSampVal.IaRead - AdcSampVal.IaMeasOffset)) * g_k_Curr_SmpToPU) >> 10);  //已标幺，,LYF,ZXY,XDX 电流基值50A 标幺成Q13格式
+    AdcSampVal.IcMeas = -(sint16)((((sint32)(AdcSampVal.IcRead - AdcSampVal.IcMeasOffset)) * g_k_Curr_SmpToPU) >> 10);  //已标幺,LYF,ZXY,XDX
     AdcSampVal.IbMeas = 0 - AdcSampVal.IcMeas - AdcSampVal.IaMeas;                                                     //计算Ib电流
 
     Is.A = AdcSampVal.IaMeas;    //将实际电流标幺值给到坐标变换结构体变量

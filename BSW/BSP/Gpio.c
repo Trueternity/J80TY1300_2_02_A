@@ -54,11 +54,11 @@ void InitGPIO(void)
 //     GpioMuxRegs.GPAMUX.bit.TDIRA_GPIOA11 = 0; //配置GPIOA11为普通IO口  V28_S
 //     GpioMuxRegs.GPADIR.bit.GPIOA11 = 1;       //配置GPIOB8引脚为输出引脚
 
-     GpioMuxRegs.GPAMUX.bit.C2TRIP_GPIOA14 = 0; //配置GPIOA11为普通IO口  V28_S
-     GpioMuxRegs.GPADIR.bit.GPIOA14 = 1;       //配置GPIOB8引脚为输出引脚
-
-     GpioMuxRegs.GPAMUX.bit.C1TRIP_GPIOA13 = 0; //配置GPIOA11为普通IO口  V28_S
-     GpioMuxRegs.GPADIR.bit.GPIOA13 = 1;       //配置GPIOB8引脚为输出引脚
+//     GpioMuxRegs.GPAMUX.bit.C2TRIP_GPIOA14 = 0; //配置GPIOA11为普通IO口  V28_S
+//     GpioMuxRegs.GPADIR.bit.GPIOA14 = 1;       //配置GPIOB8引脚为输出引脚
+//
+//     GpioMuxRegs.GPAMUX.bit.C1TRIP_GPIOA13 = 0; //配置GPIOA11为普通IO口  V28_S
+//     GpioMuxRegs.GPADIR.bit.GPIOA13 = 1;       //配置GPIOB8引脚为输出引脚
 //
 //     GpioMuxRegs.GPEMUX.bit.XINT2_ADCSOC_GPIOE1 = 0;        //硬线控制信号
 //     GpioMuxRegs.GPEDIR.bit.GPIOE1 = 0;
@@ -71,14 +71,14 @@ void InitGPIO(void)
 //         GpioMuxRegs.GPADIR.bit.GPIOA11 = 1;       //配置GPIOB8引脚为输出引脚
 
     /* 驱动模块电源控制信号 */
-    GpioMuxRegs.GPAMUX.bit.CAP3QI1_GPIOA10 = 0;
-    GpioMuxRegs.GPADIR.bit.GPIOA10 = 1;
+//    GpioMuxRegs.GPAMUX.bit.CAP3QI1_GPIOA10 = 0;
+//    GpioMuxRegs.GPADIR.bit.GPIOA10 = 1;
 
     /* 硬线启停信号  */
     //     GpioMuxRegs.GPEMUX.bit.XINT2_ADCSOC_GPIOE1 = 0;        //硬线控制信号
     //     GpioMuxRegs.GPEDIR.bit.GPIOE1 = 0;
-    GpioMuxRegs.GPAMUX.bit.CAP2Q2_GPIOA9 = 0;
-    GpioMuxRegs.GPADIR.bit.GPIOA9 = 0;
+//    GpioMuxRegs.GPAMUX.bit.CAP2Q2_GPIOA9 = 0;
+//    GpioMuxRegs.GPADIR.bit.GPIOA9 = 0;
 
      //   SCI引脚初始化
      GpioMuxRegs.GPFMUX.bit.SCITXDA_GPIOF4 = 1;    //配置F4引脚为SCIA发送引脚

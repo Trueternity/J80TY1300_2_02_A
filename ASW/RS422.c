@@ -454,7 +454,7 @@ void ReceiveHostA(sint16 DataA)
                   erRcv_A = 0;
                   errors1 &= 0xFFFB;
                   Model_A = ReceiveArrayA[4];
-                  Motor_Number_A = ReceiveArrayA[5];
+//                  Motor_Number_A = ReceiveArrayA[5];
                   command_A = ReceiveArrayA[8];        //ÃüÁî×Ö£»
                   if(Model_A == 0x03)
                   {
@@ -755,7 +755,7 @@ void ReceiveHostB(sint16 DataB)
             erRcv_B = 0;
             errors1 &= 0xFF7F;
             Model_B = ReceiveArray[4];
-            Motor_Number_B = ReceiveArray[5];
+//            Motor_Number_B = ReceiveArray[5];
             command_B = ReceiveArray[8];        //ÃüÁî×Ö£»
             if(Model_B == 0x03)
             {

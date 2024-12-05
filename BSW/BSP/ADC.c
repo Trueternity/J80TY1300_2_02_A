@@ -114,21 +114,21 @@ void GetADC_IsSampVal(ADCSAMPLE_STRUCT *p)
 //    p->ADC_2VRead=    (AdcRegs.ADCRESULT14 >> 4);
 //    p->ADC_1VRead=    (AdcRegs.ADCRESULT15 >> 4);
 //
-    p->IaRead =          (AdcRegs.ADCRESULT0 >> 4);     // IA 转换结果放在低12位 zhangxf测试使用
-    p->IcRead =          (AdcRegs.ADCRESULT1 >> 4);     // Ic 转换结果放在低12位
-    p->ImRead =          (AdcRegs.ADCRESULT2 >> 4);
-    p->ADC_270vRead =    (AdcRegs.ADCRESULT3 >> 4);
+    p->IaRead =          (AdcRegs.ADCRESULT14 >> 4);     // IA 转换结果放在低12位 zhangxf测试使用
+    p->IcRead =          (AdcRegs.ADCRESULT10 >> 4);     // Ic 转换结果放在低12位
+    p->ImRead =          (AdcRegs.ADCRESULT11 >> 4);
+    p->ADC_270vRead =    (AdcRegs.ADCRESULT2 >> 4);
     p->ADC_PTSHRead =    (AdcRegs.ADCRESULT4 >> 4);
-    p->ADC_M_PTSHRead =  (AdcRegs.ADCRESULT14 >> 4);
+    p->ADC_M_PTSHRead =  (AdcRegs.ADCRESULT0 >> 4);
 //    p->ADC_Distance =    (AdcRegs.ADCRESULT6 >> 4);
 //    p->ADC_Pressure =    (AdcRegs.ADCRESULT7 >> 4);
 
-    p->ADIN_U28Read =    (AdcRegs.ADCRESULT9 >> 4);
-    p->ADC_33VRead =     (AdcRegs.ADCRESULT10 >> 4);
-    p->ADC_5VRead =      (AdcRegs.ADCRESULT11 >> 4);
-    p->ADC_18VRead =     (AdcRegs.ADCRESULT12 >> 4);
-    p->ADC_2VRead = (AdcRegs.ADCRESULT8 >> 4);
-    p->ADC_1VRead = (AdcRegs.ADCRESULT13 >> 4);
+    p->ADIN_U28Read =    (AdcRegs.ADCRESULT3 >> 4);
+    p->ADC_33VRead =     (AdcRegs.ADCRESULT9 >> 4);
+    p->ADC_5VRead =      (AdcRegs.ADCRESULT1 >> 4);
+    p->ADC_18VRead =     (AdcRegs.ADCRESULT8 >> 4);
+    p->ADC_2VRead = (AdcRegs.ADCRESULT12 >> 4);
+    p->ADC_1VRead = (AdcRegs.ADCRESULT15 >> 4);
 
 }
 

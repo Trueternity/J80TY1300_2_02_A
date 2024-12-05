@@ -351,7 +351,9 @@ extern OMS_TIMER_STRUCT Oms_Timer_Swich;
 
 
 extern int16 Udc_up;
+extern int16 U28dc_up;
 extern int16 udc0;
+extern int16 u28dc0;
 
 extern sint16 iau0;
 extern sint16 ibu0;

@@ -49,11 +49,11 @@ sint32 AngleDelta = 0;
 sint16 IqRef = 100;
 
 uint16 motor_flag = 0;
-uint16 Motor_Number = 0;           //电机编号
+uint16 Motor_Number = 8;           //电机编号
 uint16 Motor_Number_First = 0;     //电机编号
 uint16 Number0 = 0;
-uint16 Motor_Number_A = 0;         //电机编号
-uint16 Motor_Number_B = 0;         //电机编号
+uint16 Motor_Number_A = 8;         //电机编号
+uint16 Motor_Number_B = 8;         //电机编号
 uint16 Model = 0;            //状态切换,1正常运行，2维护，3集中加载
 uint16 Model_A = 0;            //状态切换,1正常运行，2维护，3集中加载
 uint16 Model_B = 0;            //状态切换,1正常运行，2维护，3集中加载
@@ -71,7 +71,9 @@ uint16 Flash_Flag = 0;
 
 //电机上传你参数
 int16 Udc_up = 0;
+int16 U28dc_up = 0;
 int16 udc0 = 0;
+int16 u28dc0 = 0;
 //20240425增加分参数
 sint16 g_PllKp = 0;       //特别注意Kp为IQ10  范围-32 t0 +32
 sint16 g_PllKi = 0;       //特别注意Ki为IQ13  范围-4 to +4
