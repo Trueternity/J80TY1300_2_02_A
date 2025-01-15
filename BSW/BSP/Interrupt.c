@@ -40,8 +40,8 @@ void Assign_ISR(void)
 //    PieVectTable.T3PINT  = &Timer10msISR;
 //    PieVectTable.T4PINT  = &Timer100msISR;
     PieVectTable.ADCINT  = &MainISR;
-    PieVectTable.RXAINT  = &SCIARX_ISR;
-    PieVectTable.TXAINT  = &SCIATX_ISR;
+//    PieVectTable.RXAINT  = &SCIARX_ISR;
+//    PieVectTable.TXAINT  = &SCIATX_ISR;
     PieVectTable.RXBINT  = &SCIBRX_ISR;
     PieVectTable.TXBINT  = &SCIBTX_ISR;
 //    PieVectTable.ECAN0INTA = &ISRECan0;
@@ -71,8 +71,8 @@ void Assign_ISR(void)
 //    PieCtrlRegs.PIEIER1.bit.INTx7 = 1;    // TINT0
     PieCtrlRegs.PIEIER1.bit.INTx5 = 1;
 
-    PieCtrlRegs.PIEIER9.bit.INTx1 = 1;    // SCIRINT
-    PieCtrlRegs.PIEIER9.bit.INTx2 = 1;    // SCITINT
+//    PieCtrlRegs.PIEIER9.bit.INTx1 = 1;    // SCIRINT
+//    PieCtrlRegs.PIEIER9.bit.INTx2 = 1;    // SCITINT
     PieCtrlRegs.PIEIER9.bit.INTx3 = 1;    // SCIBRINT
     PieCtrlRegs.PIEIER9.bit.INTx4 = 1;    // SCIBTINT
 

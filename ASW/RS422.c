@@ -48,7 +48,7 @@ extern uint16 in_1;
 extern uint16 in_2;
 extern uint16 in_3;
 extern uint16 in_4;
-extern uint16 idc_flag_gj001;
+//extern uint16 idc_flag_gj001;
 //extern uint32 g_k_RIbase_Smp2PU;
 //extern sint16 ACPower;
 //extern uint16 SmoVS_temp;
@@ -836,7 +836,7 @@ void RS422Work(void)
     else
     {
 #endif
-        TranSCIA_Array_FIFO(SendArray, 28);     //FIFO发送
+//        TranSCIA_Array_FIFO(SendArray, 28);     //FIFO发送
         TranSCIB_Array_FIFO(SendArray, 28);     //FIFO发送
         ia_up = 0;                              //A相电流
         ib_up = 0;                              //B相电流

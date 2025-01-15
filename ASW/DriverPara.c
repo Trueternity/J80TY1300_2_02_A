@@ -105,7 +105,7 @@ const DriverPara c_DriverPara2 =
                  // 矫正值
 
     5000,        // OEM_RateCurrent: 驱动器额定电流 50A / 0.01A
-    1500,        // OEM_RCAdcVolt: 驱动器额定电流对应电压(除去中心点)1.210V /0.001V   40mv/A * 0.6 *0.5
+    1200,        // OEM_RCAdcVolt: 驱动器额定电流对应电压(除去中心点)1.210V /0.001V   40mv/A * 0.6 *0.5
                  // 矫正值
 
     10000,       // OEM_MaxCurrent: 驱动器最大电流 100.00A

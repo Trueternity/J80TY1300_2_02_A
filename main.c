@@ -42,13 +42,11 @@
 //***************************************************************************
 #define JM71180_CS GpioDataRegs.GPFDAT.bit.GPIOF3
 
-//#define DRIVER_POWER_ENABLE GpioDataRegs.GPASET.bit.GPIOA11 = 1
-//#define DRIVER_POWER_ENABLE GpioDataRegs.GPASET.bit.GPIOA10 = 1
-//#define DRIVER_POWER_DISABLE GpioDataRegs.GPACLEAR.bit.GPIOA10 = 1
-#define HARD_CONTROL_SIGNAL GpioDataRegs.GPADAT.bit.GPIOA9
+#define DJ_FAULT_CLR GpioDataRegs.GPACLEAR.bit.GPIOA12 = 1
+#define DJ_FAULT_SET GpioDataRegs.GPASET.bit.GPIOA12 = 1
+#define SPD_FAULT_CLR GpioDataRegs.GPACLEAR.bit.GPIOA11 = 1
+#define SPD_FAULT_SET GpioDataRegs.GPASET.bit.GPIOA11 = 1
 
-#define BIT_SET(var, bitPosition) ((var) |= (1 << (bitPosition)))
-#define BIT_CLEAR(var, bitPosition) ((var) &= (1 << (bitPosition)))
 
 void externalInterruptInit();
 interrupt void externalInterruptIsr();
@@ -98,6 +96,8 @@ void run_JE(void);
 void run_selfstop(void);
 void Adc_Calibration0(void);
 uint16 Adc_Calibration(uint16 adc_value);
+//int16 DJ_TEMP_CAL(Uint16 TEMP_SZL);
+//int16 KZQ_TEMP_CAL(Uint16 KZQ_TEMP_SZL);
 void write_e2prom(Uint16 start_addr_w);
 void read_e2prom(Uint16 start_addr_r);
 void send_byte(Uint16 sdata);
@@ -117,32 +117,15 @@ extern sint16 g_AsrOutMin;  //速度环输出电流最小值（IQ13）
 extern sint32 g_AsrIntgMax;  //速度环误差积分上限值（IQ14）
 extern sint32 g_AsrIntgMin;  //速度环误差积分下限值（IQ14）
 extern uint32 g_k_RIbase_Smp2PU;
-//extern sint16 test0003;
+
 //ADC采样
 boolean AdcInitDiag;
-sint16 s_count = 0;
-sint16 motornumber = 0;
+
 uint16 RS422_FLAG = 0;
 
-uint16 temp_m_flag1 = 0;
-uint16 temp_m_flag2 = 0;
-uint16 temp_c_flag = 0;
-uint16 idc_flag_gj = 0;
-uint16 idc_flag_gj001 = 0;//
-uint16 idc_flag_gj002 = 0;//
-uint16 idc_flag_stop = 0;
-uint16 udc_flag1 = 0;
-uint16 udc_flag2 = 0;
-uint16 udc_flag3 = 0;
-uint16 udc_flag4 = 0;
-uint16 idc_JE_HF = 0;
-uint16 udc_JE_HF = 0;
-uint16 temp_m_JE_HF = 0;
 uint16 iac_stop_HF = 0;       //相电流过流恢复
-uint16 idc_stop_HF = 0;
-uint16 temp_stop_HF = 0;      //电机过温停机恢复
-uint16 udc_stop_HF = 0;       //电压恢复
-uint16 u28dc_stop_HF = 0;       //电压恢复
+
+
 uint16 run_stop_cnt = 0;      //保护停机延迟；
 uint16 idc_zero = 0;
 uint16 AFlag = 0;
@@ -163,6 +146,7 @@ uint16 PowerOnInitDone = 0;
 uint16 PowerOnDelayFlag = 0;
 uint16 CycleSelfCheckEn = 0;
 uint16 CycleSelfCheckCnt = 0;
+uint16 TEST_CNT=0;
 /********************************/
 
 extern sint16 m_UdFeed;//D轴前馈量
@@ -173,8 +157,14 @@ uint16 LowVolFlag=0;
 uint16 DogEnFirst = 0;
 uint16 DogHoldEn = 1;
 uint16 SamZeroFin = 0;
-uint16 U28_Low_Flag = 0;
-uint16 m_tmpr = 0;
+//uint16 U28_Low_Flag = 0;
+
+uint16 ts_flag = 0;
+uint16 ts_speed = 0;
+uint16 ss_enable_flag = 0;
+uint16 Ctemp_JE_flag = 0;
+uint16 UDC_High_Flag = 0;
+//uint16 m_tmpr = 0;
 //uint16 LowVolFlagDelay=0;
 //#pragma CODE_SECTION(cpu_timer0_isr, "ramfuncs");
 //#pragma CODE_SECTION(MaiISR, "ramfuncs");
@@ -206,14 +196,15 @@ void main(void)
 
     /******Initialize GPIO**********/
     InitGPIO();
-
+    DJ_FAULT_CLR;
+    SPD_FAULT_CLR;
  //   DRIVER_POWER_DISABLE;
 
     /******Initialize ADC**********/
     InitADC3();
 
     /******Initialize SCI**********/
-    InitSCIA();
+//    InitSCIA();
     InitSCIB();
     /******Initialize SPI**********/
     InitSPI();
@@ -384,7 +375,7 @@ void main(void)
                 AsrPI.Speed_Ref = 0;
                 IFtoSMO_Switch = 0;
                 GlobleFlag.b_ClrParamEn = 0;
-                idc_flag_gj001 = 0;
+ //               idc_flag_gj001 = 0;
                 POWER_LIM_FLAG = 0; //刘伟20240419增加   当故障停机前处于限功率时，故障停机后启动加速度会变成1000
             }
 
@@ -403,6 +394,25 @@ void main(void)
                 GlobleFlag.b_ThetaLocationEn = 0;
             }
             RS422Work();
+            //失速延迟检测
+            static uint16 SS_Delay = 0;
+            if(TRUE == GlobleFlag.b_RunFOC)
+            {
+                if(SS_Delay<800)
+                {
+                    SS_Delay++;
+                }
+                else
+                {
+                    SS_Delay = 0;
+                    ss_enable_flag = 1;
+                }
+            }
+            else
+            {
+                ss_enable_flag = 0;
+                SS_Delay = 0;
+            }
 
   //          GpioDataRegs.GPACLEAR.bit.GPIOA13 = 1;
         }
@@ -493,15 +503,15 @@ interrupt void MainISR(void)
    EINT;   // Enable Global interrupt INTM
 ///**********************************************************///
    PowerOnInitCnt++;
-   if(PowerOnInitCnt>=20000)
+   if(PowerOnInitCnt>=30000)
    {
-       PowerOnInitCnt = 20000;
+       PowerOnInitCnt = 30000;
        PowerOnInitDone = 1;
    }
    CycleSelfCheckCnt++;
-   if(CycleSelfCheckCnt>=10000)
+   if(CycleSelfCheckCnt>=20000)
    {
-       CycleSelfCheckCnt = 10000;
+       CycleSelfCheckCnt = 20000;
        CycleSelfCheckEn = 1;
    }
 
@@ -509,7 +519,7 @@ interrupt void MainISR(void)
 
     GetADC_IsSampVal(&AdcSampVal);                                     //ADC读取电流值
     AdcSampVal.VdcMeas = (sint16)((((sint32)(AdcSampVal.ADC_270vRead)) * g_k_HV_Smp2PU) >> 10);  //已标幺，,电压标幺值标定为IQ14格式
-//    AdcSampVal.VdcMeas = 16383;
+ //   AdcSampVal.VdcMeas = 16383;
     Vdc_Over_Sqrt_Three = (sint16)(((sint32)AdcSampVal.VdcMeas * 9459)>>14);//((1/squrt(3)))*16384 = 9459;
     Vdc_Over_Sqrt_ThreeLim = (sint16)(((sint32)Vdc_Over_Sqrt_Three*14746)>>14);//0.9
 
@@ -665,7 +675,7 @@ void run_alarm_1(void)//100us
     static uint16 V28_cnt_O = 0;
     static uint16 V28_cnt_S = 0;
     static uint16 iac_stop_cnt = 0;
-    if((Udc_up>=190)&&(Udc_up<340))
+    if((Udc_up>=200)&&(Udc_up<340))
     {
         if(V28_cnt_O<1000)
         {
@@ -705,6 +715,7 @@ void run_alarm_1(void)//100us
             iau0 = 0;
             ibu0 = 0;
             icu0 = 0;
+            TEST_CNT++;
         }
     }else
     {
@@ -718,30 +729,6 @@ void run_alarm_2(void)  //1ms
     if (RS422_FLAG == 1)
     {
         //判断串口故障；
-        if (erRcv_A == 300)
-        {
-            InitSCIA();
-            EALLOW;
-            PieVectTable.RXAINT = &SCIARX_ISR;
-            PieVectTable.TXAINT = &SCIATX_ISR;
-            EDIS;
-            PieCtrlRegs.PIEIER9.bit.INTx1 = 1;    // SCIRINT
-            PieCtrlRegs.PIEIER9.bit.INTx2 = 1;    // SCITINT
-            IER |= M_INT9;
-            EINT;
-        }
-        if (erRcv_A < 2000)              //A串口故障
-        {
-            erRcv_A++;
-        }
-        else if (erRcv_A == 2000)
-        {
-            errors1 |= 0x0004;
-            erRcv_A = 300;
-        }
-        else
-        {
-        }
         if (erRcv_B == 300)
         {
             InitSCIB();
@@ -767,21 +754,10 @@ void run_alarm_2(void)  //1ms
         {
         }
     }
-    if (((errors1 & 0x0004) == 0x0004) && ((errors1 & 0x0080) == 0x0080)) //双串口故障，
-    {
-        if (V28_ST == 1)
-        {
-            errors1 |= 0x0008;          //硬线控制有效
-        }
-    }
-    else
-    {
-        errors1 &= 0xFFF7;             //硬线控制无效
-    }
 
     //A串口故障，按B串口接收的数据运行电机、A串口恢复后，切换回A串口；
-    if ((errors1 & 0x0004) == 0x0004)
-    {
+//    if ((errors1 & 0x0004) == 0x0004)
+//    {
         if ((errors1 & 0x0080) == 0x0080)           //B故障
         {
             //双指令故障，切换到硬件启停控制；
@@ -796,17 +772,7 @@ void run_alarm_2(void)  //1ms
             if (V28_ST == 1)
             {
                 Model = 1;           //202109增加，硬线启停软件修改
-                //根据电机编号设定转速,固定中档,其中7,8高档
-                if ((Motor_Number == 1) || (Motor_Number == 2)
-                        || (Motor_Number == 3) || (Motor_Number == 4)
-                        || (Motor_Number == 5) || (Motor_Number == 6))
-                {
-                    command = 5;      //3.2和4kw中档
-                }
-                if ((Motor_Number == 7) || (Motor_Number == 8))
-                {
-                    command = 6;      //2kw,高档
-                }
+                command = 6;      //2kw,高档
             }
             else
             {
@@ -818,9 +784,9 @@ void run_alarm_2(void)  //1ms
             Model = Model_B;
 //           Motor_Number = Motor_Number_B;
             command = command_B;
-            Read_eprom_flag = 0;
+//            Read_eprom_flag = 0;
         }
-    }
+/*    }
     else
     {
 #if DEBUG_EN
@@ -830,7 +796,7 @@ void run_alarm_2(void)  //1ms
         Model = Model_A;
 //           Motor_Number = Motor_Number_A;
         command = command_A;
-        Read_eprom_flag = 0;
+        Read_eprom_flag = 0;***/
 #if DEBUG_EN
        }
        else
@@ -882,320 +848,204 @@ void run_alarm_2(void)  //1ms
            }
        }
 #endif
-    }
-    /*----------告警-------------*/
-    //母线电流保护
-    if (Idc_up > 160)             //32A
-    {
-        if (idc_flag_gj < 48)
-        {
-            idc_flag_gj++;
-        }
-        else
-        {
-            idc_flag_gj = 0;
-            errors1 |= 0x0002;     //周期BIT故障
-            errors2 |= 0x0001;     //母线过流告警
-            run_JE();
-        }
-    }
-    else
-    {
-        idc_flag_gj = 0;
-    }
-////***************************堵转//失步保护******************************//
+ //   }
 
-    in_1 = (((uint32) Is.Alpha * Is.Alpha) >> 13)
-            + (((uint32) Is.Beta * Is.Beta) >> 13);
-    in_2 = (((uint32) in_1 * g_k_RIbase_Smp2PU * 5) >> 13);
-    in_3 = ((uint32) ACPower * 307) >> 10;
-    in_4 = (((uint32) Is_Lim * Is_Lim) >> 13) >> 6;     //IS达到电流限幅的0.125倍启用失步保护
-//     test0003 = in_4;
-    if ((in_2 >= in_3) && (TRUE == GlobleFlag.b_RunFOC) && (in_1 >= in_4))
-//    if ((in_2 >= in_3) && (TRUE == GlobleFlag.b_RunFOC))
+
+    ///降额保护及恢复
+    /////////////////////失速告警////////////////////////
+       /////////////母线电压过压保护////////////////////
+       static uint16 Udc_High_Stop_Cnt = 0;
+
+       if (Udc_up >= 340)
+       {
+//           if (Udc_High_Stop_Cnt < 48)
+//           {
+//               Udc_High_Stop_Cnt++;
+//           }
+//           else
+//           {
+//               Udc_High_Stop_Cnt = 0;
+               errors1 |= 0x0002; //周期BIT故障
+               errors2 |= 0x0002; //过压停机
+//            run_selfstop();
+ //              run_JE();
+               UDC_High_Flag = 1;
+  //         }
+       }
+//       else
+//       {
+//           Udc_High_Stop_Cnt = 0;
+//       }
+    static uint16 SS_UdcLow_Count = 0;
+    if((errors2 & 0x0004) == 0x0004)   ///母线欠压
     {
-        if (idc_flag_gj001 < 5000)
+        if(SS_UdcLow_Count<7000)
         {
-            idc_flag_gj001++;
+            SS_UdcLow_Count++;
         }
         else
         {
-            idc_flag_gj001 = 0;
-            errors1 |= 0x0002;      //周期BIT故障
-            errors1 |= 0x0020;      //堵转故障
-            run_selfstop();
+            SS_UdcLow_Count = 0;
+            SPD_FAULT_SET;
         }
 
     }
     else
     {
-
-        if (idc_flag_gj001 > 1)
-            idc_flag_gj001--;
-        else
-            idc_flag_gj001 = 0;
+        SS_UdcLow_Count = 0;
+        SPD_FAULT_CLR;
     }
-////***********************************************************////
-////***************************相电流有效值保护******************************//
 
-    in_4 = (((uint32) Is_Lim * Is_Lim) >> 13);      //IS达到1.2倍额定电流限幅值
-
-    if ((in_1 >= in_4) && (TRUE == GlobleFlag.b_RunFOC))
+    static uint16 ss_speed_cnt = 0;
+    if ((PLL.PllESpeed_M <= 13000) && (ss_enable_flag == 1))
     {
-        if (idc_flag_gj002 < 5000)
+        if (ss_speed_cnt < 7000)       //zzr修改 10S
         {
-            idc_flag_gj002++;
+            ss_speed_cnt++;
         }
         else
         {
-            idc_flag_gj002 = 0;
-            errors1 |= 0x0002;       //周期BIT故障位
-            errors2 |= 0x0008;       //相电流过流故障位
-            run_selfstop();
-        }
-
-    }
-    else
-    {
-        if (idc_flag_gj002 > 1)
-            idc_flag_gj002--;
-        else
-            idc_flag_gj002 = 0;
-    }
-////***********************************************************////
-
-    //电机温度保护
-    if (temp_motor_up > 150)
-    {
-        if (temp_m_flag1 < 5000)
-        {
-            temp_m_flag1++;
-        }
-        else
-        {
-            temp_m_flag1 = 0;
-            errors1 |= 0x0002; //周期BIT故障
-            errors2 |= 0x0010;  //过热告警
-            run_JE();
+            ss_speed_cnt = 0;
+            SPD_FAULT_SET;
         }
     }
     else
     {
-        temp_m_flag1 = 0;
+        ss_speed_cnt = 0;
+        SPD_FAULT_CLR;
     }
-    //控制器过温
-    if (temp_control_up > 120)
+
+    //电机温度降额
+//    static uint16 Mtemp_JE_Cnt = 0;
+//    if (temp_motor_up > 1957)        ////1957:140°
+//    {
+//        if (Mtemp_JE_Cnt < 5000)
+//        {
+//            Mtemp_JE_Cnt++;
+//        }
+//        else
+//        {
+//            Mtemp_JE_Cnt = 0;
+//            errors1 |= 0x0002; //周期BIT故障
+//            errors2 |= 0x0010;  //过热告警
+//            run_JE();
+////            DJ_FAULT_SET;
+//        }
+//    }
+//    else
+//    {
+//        Mtemp_JE_Cnt = 0;
+//    }
+    //控制器温度超过118°开始降额
+    static uint16 Ctemp_JE_Cnt = 0;
+    if ((temp_control_up < 577)&&(Ctemp_JE_flag==0))/////577:118°
     {
-        if (temp_c_flag < 5000)
+        if (Ctemp_JE_Cnt < 5000)
         {
-            temp_c_flag++;
+            Ctemp_JE_Cnt++;
         }
         else
         {
-            temp_c_flag = 0;
+            Ctemp_JE_Cnt = 0;
             errors1 |= 0x0002; //周期BIT故障
             errors2 |= 0x0040;  //过热告警
             run_JE();
+            Ctemp_JE_flag = 1;///1:降低至16000
+//            DJ_FAULT_SET;
         }
     }
     else
     {
-        temp_c_flag = 0;
+        Ctemp_JE_Cnt = 0;
     }
-    //超速故障；
-    static uint16 Ospeed_cnt = 0;
-    if (AsrPI.Speed_Ref != 0)
+    //控制器温度超过121°开始降额
+    static uint16 Ctemp_JE_Cnt1 = 0;
+    if ((temp_control_up < 541)&&(Ctemp_JE_flag==1))/////541:121°
     {
-        if (PLL.PllESpeed_M > (AsrPI.Speed_Ref + 1000))
+        if (Ctemp_JE_Cnt1 < 5000)
         {
-            if (Ospeed_cnt < 6000)            //6s
-            {
-                Ospeed_cnt++;
-            }
-            else
-            {
-                Ospeed_cnt = 0;
-                errors1 |= 0x0002;  //周期BIT故障
-                errors1 |= 0x0010;  //超速故障
-            }
+            Ctemp_JE_Cnt1++;
         }
         else
         {
-            Ospeed_cnt = 0;
-            errors1 &= 0xFFFD;  //清周期BIT故障
-            errors1 &= 0xFFEF;  //清超速故障
-        }
-    }
-    //母线欠过压告警
-    if ((Udc_up >= 340) && (Udc_up < 380))
-    {
-        //    if(udc_flag1<48)
-        //    {
-        //        udc_flag1++;
-        //    }else
-        //    {
-        //        udc_flag1 = 0;
-        errors1 |= 0x0002;   //周期BIT故障
-        errors2 |= 0x0002;   //过压告警
-        run_JE();            //降额运行;
-        //   }
-    }
-    else
-    {
-        //  udc_flag1 = 0;
-    }
-////////////////28V欠压保护//////////////
-    if (U28dc_up < 18)
-    {
-        if (udc_flag3 < 2)
-        {
-            udc_flag3++;
-        }
-        else
-        {
-            udc_flag3 = 0;
-            run_selfstop();
-            U28_Low_Flag = 1;
-        }
-    }
-    else
-    {
-        udc_flag3 = 0;
-    }
-/////////////母线电压欠压保护////////////////////
-    if (Udc_up < 160)
-    {
-        if (udc_flag4 < 3)
-        {
-            udc_flag4++;
-        }
-        else
-        {
-            udc_flag4 = 0;
+            Ctemp_JE_Cnt1 = 0;
             errors1 |= 0x0002; //周期BIT故障
-            errors2 |= 0x0004; //欠压告警
-            run_selfstop();
+            errors2 |= 0x0040;  //过热告警
+            run_JE();
+            Ctemp_JE_flag = 2;///2:降低至14200
+//            DJ_FAULT_SET;
         }
     }
     else
     {
-        udc_flag4 = 0;
+        Ctemp_JE_Cnt1 = 0;
+    }
+    //母线欠压降额
+    static uint16 Udc_Low_JE_Cnt = 0;
+    static uint16 Udc_Low_JEHF_Cnt = 0;
+    static uint16 Udc_Low_JE_Flag = 0;
+    if ((Udc_up < 235)&&(Udc_up > 180))
+    {
+        if (Udc_Low_JE_Cnt < 48)
+        {
+            Udc_Low_JE_Cnt++;
+        }
+        else
+        {
+            Udc_Low_JE_Cnt = 0;
+            Udc_Low_JE_Flag = 1;
+            run_JE(); //降额运行;
+            ts_flag = 1;
+        }
+    }
+    else
+    {
+        Udc_Low_JE_Cnt = 0;
     }
 
-    /*----------停机保护-------------*/
-    if (Idc_up > 180)             //32A
+    //母线电压降额恢复
+    if ((Udc_up >= 235) && (Udc_up < 340))
     {
-        if (idc_flag_stop < 48)
+        if (Udc_Low_JEHF_Cnt < 2000)           //2s恢复
         {
-            idc_flag_stop++;
+            Udc_Low_JEHF_Cnt++;
         }
         else
         {
-            idc_flag_stop = 0;
-            errors1 |= 0x0002;     //周期BIT故障
-            errors1 |= 0x0040;     //严重故障
-            errors2 |= 0x0001;     //母线过流停机
-            run_selfstop();
-        }
-    }
-    else
-    {
-        idc_flag_stop = 0;
-    }
-    if (temp_motor_up > 192)
-    {
-        if (temp_m_flag2 < 5000)
-        {
-            temp_m_flag2++;
-        }
-        else
-        {
-            temp_m_flag2 = 0;
-            errors1 |= 0x0002; //周期BIT故障
-            errors1 |= 0x0040; //严重故障
-            errors2 |= 0x0020; //过热停机
-            run_selfstop();
-        }
-    }
-    else
-    {
-        temp_m_flag2 = 0;
-    }
-
-    if (Udc_up >= 380)
-    {
-        if (udc_flag2 < 48)
-        {
-            udc_flag2++;
-        }
-        else
-        {
-            udc_flag2 = 0;
-            errors1 |= 0x0002; //周期BIT故障
-            errors2 |= 0x0002; //过压停机
-            run_selfstop();
-        }
-    }
-    else
-    {
-        udc_flag2 = 0;
-    }
-//恢复降额
-    if (Idc_up < 160)
-    {
-        if (idc_JE_HF < 20)           //2ms恢复
-        {
-            idc_JE_HF++;
-        }
-        else
-        {
-            idc_JE_HF = 0;
-            errors2 &= 0xFFFE;     //清过流告警
-        }
-    }
-    else
-    {
-        idc_JE_HF = 0;
-    }
-
-    if ((Udc_up >= 190) && (Udc_up < 340))
-    {
-        if (udc_JE_HF < 2000)           //2s恢复
-        {
-            udc_JE_HF++;
-        }
-        else
-        {
-            udc_JE_HF = 0;
-            errors2 &= 0xFFFB;     //清电机欠压告警
-            errors2 &= 0xFFFD;     //清过压停机故障
+            Udc_Low_JEHF_Cnt = 0;
+            Udc_Low_JE_Flag = 0;
+            UDC_High_Flag = 0;
+            ts_flag = 0;
         }
 
     }
     else
     {
-        udc_JE_HF = 0;
+        Udc_Low_JEHF_Cnt = 0;
     }
-
-    if (temp_motor_up < 140)
-    {
-        if (temp_m_JE_HF < 3000)       //3S恢复
-        {
-            temp_m_JE_HF++;
-        }
-        else
-        {
-            temp_m_JE_HF = 0;
-            errors2 &= 0xFFEF;    //清电机过热告警
-
-        }
-    }
-    else
-    {
-        temp_m_JE_HF = 0;
-    }
+    ////电机温度降额恢复
+//    static uint16 Mtemp_JEHF_Cnt = 0;
+//    if (temp_motor_up < 1901)/////1901：120°
+//    {
+//        if (Mtemp_JEHF_Cnt < 3000)       //3S恢复
+//        {
+//            Mtemp_JEHF_Cnt++;
+//        }
+//        else
+//        {
+//            Mtemp_JEHF_Cnt = 0;
+//            errors2 &= 0xFFEF;    //清电机过热告警
+//            DJ_FAULT_CLR;
+//
+//        }
+//    }
+//    else
+//    {
+//        Mtemp_JEHF_Cnt = 0;
+//    }
+    ////控制器温度降额恢复
     static uint16 temp_c_JE_HF = 0;
-    if (temp_control_up < 100)         //低于100℃
+    if (temp_control_up > 1051)         //低于90℃  1051
     {
         if (temp_c_JE_HF < 3000)       //3S恢复
         {
@@ -1205,22 +1055,146 @@ void run_alarm_2(void)  //1ms
         {
             temp_c_JE_HF = 0;
             errors2 &= 0xFFBF;            //清控制器过热告警
-
+            Ctemp_JE_flag = 0;
+            DJ_FAULT_CLR;
         }
     }
     else
     {
         temp_c_JE_HF = 0;
     }
-
-    if (((errors2 & 0x0001) == 0) && ((errors2 & 0x0002) == 0)
-            && ((errors2 & 0x0004) == 0) && ((errors2 & 0x0010) == 0)
-            && ((errors2 & 0x0040) == 0))            //202109更改
+    ////降额标识清除
+    if (((errors2 & 0x0010) == 0)&&((errors2 & 0x0040) == 0)&&(Udc_Low_JE_Flag==0)&&(UDC_High_Flag==0))            //202109更改
     {
         run_JE_flag = 0;
     }
+    ////////////////////////
+    ////停机保护条件
+
+    ////堵转//失步保护
+    static uint16 OutStep_Cnt = 0;
+    in_1 = (((uint32) Is.Alpha * Is.Alpha) >> 13)
+            + (((uint32) Is.Beta * Is.Beta) >> 13);
+    in_2 = (((uint32) in_1 * g_k_RIbase_Smp2PU * 5) >> 13);
+    in_3 = ((uint32) ACPower * 307) >> 10;
+    in_4 = (((uint32) Is_Lim * Is_Lim) >> 13) >> 6;     //IS达到电流限幅的0.125倍启用失步保护
+    if ((in_2 >= in_3) && (TRUE == GlobleFlag.b_RunFOC) && (in_1 >= in_4))
+    {
+        if (OutStep_Cnt < 5000)
+        {
+            OutStep_Cnt++;
+        }
+        else
+        {
+            OutStep_Cnt = 0;
+            errors1 |= 0x0002;      //周期BIT故障
+            errors1 |= 0x0020;      //堵转故障
+            run_selfstop();
+        }
+
+    }
+    else
+    {
+
+        if (OutStep_Cnt > 1)
+            OutStep_Cnt--;
+        else
+            OutStep_Cnt = 0;
+    }
+
+    /////////////母线电压欠压保护////////////////////
+    static uint16 Udc_Low_Stop_Cnt = 0;
+    if (Udc_up < 160)
+    {
+        if (Udc_Low_Stop_Cnt < 3)
+        {
+            Udc_Low_Stop_Cnt++;
+        }
+        else
+        {
+            Udc_Low_Stop_Cnt = 0;
+            errors1 |= 0x0002; //周期BIT故障
+            errors2 |= 0x0004; //欠压告警
+            run_selfstop();
+        }
+    }
+    else
+    {
+        Udc_Low_Stop_Cnt = 0;
+    }
+
+
+    /////////////母线电流过流////////////////////
+    static uint16 Idc_Pro_Stop_Cnt = 0;
+    if (Idc_up > 180)             //32A
+    {
+        if (Idc_Pro_Stop_Cnt < 48)
+        {
+            Idc_Pro_Stop_Cnt++;
+        }
+        else
+        {
+            Idc_Pro_Stop_Cnt = 0;
+            errors1 |= 0x0002;     //周期BIT故障
+            errors1 |= 0x0040;     //严重故障
+            errors2 |= 0x0001;     //母线过流停机
+            run_selfstop();
+        }
+    }
+    else
+    {
+        Idc_Pro_Stop_Cnt = 0;
+    }
+    /////////////电机过温////////////////////
+    static uint16 Mtemp_Stop_Cnt = 0;
+    if (temp_motor_up > 2009)////2009：160°
+    {
+        if (Mtemp_Stop_Cnt < 5000)
+        {
+            Mtemp_Stop_Cnt++;
+        }
+        else
+        {
+            Mtemp_Stop_Cnt = 0;
+            errors1 |= 0x0002; //周期BIT故障
+            errors1 |= 0x0040; //严重故障
+            errors2 |= 0x0020; //过热停机
+            run_selfstop();
+            DJ_FAULT_SET;
+        }
+    }
+    else
+    {
+        Mtemp_Stop_Cnt = 0;
+    }
+    //控制器温度超过125°停机
+    static uint16 Ctemp_JE_Cnt2 = 0;
+    if ((temp_control_up < 499)&&(Ctemp_JE_flag==2))/////499:125°
+    {
+        if (Ctemp_JE_Cnt2 < 5000)
+        {
+            Ctemp_JE_Cnt2++;
+        }
+        else
+        {
+            Ctemp_JE_Cnt2 = 0;
+            errors1 |= 0x0002; //周期BIT故障
+            errors2 |= 0x0040;  //过热告警
+            run_selfstop();
+            Ctemp_JE_flag = 0;///2:降低至14200
+            DJ_FAULT_SET;
+        }
+    }
+    else
+    {
+        Ctemp_JE_Cnt2 = 0;
+    }
 
     //恢复停机程序
+    static uint16 idc_stop_HF = 0;
+    static uint16 Mtemp_stop_HF = 0;      //电机过温停机恢复
+    static uint16 udc_stop_HF = 0;       //电压恢复
+//    static uint16 u28dc_stop_HF = 0;       //电压恢复
     if (run_stop_flag == 1)         //进入停机保护程序
     {
         StateTest.StartCmd = 0;
@@ -1234,8 +1208,6 @@ void run_alarm_2(void)  //1ms
         }
         else
         {
-
-//           GpioDataRegs.GPACLEAR.bit.GPIOA14 = 1;
             //检测参数正常，清除故障及标志，停机保护恢复。
             //母线过流恢复
             if (Idc_up < 160)
@@ -1273,21 +1245,23 @@ void run_alarm_2(void)  //1ms
                 iac_stop_HF = 0;
             }
 
-            if (temp_motor_up < 140)
+            if (temp_motor_up < 1901)////1901：120°
             {
-                if (temp_stop_HF < 3000)
+                if (Mtemp_stop_HF < 3000)
                 {
-                    temp_stop_HF++;
+                    Mtemp_stop_HF++;
                 }
                 else
                 {
-                    temp_stop_HF = 0;
+                    Mtemp_stop_HF = 0;
                     errors2 &= 0xFFDF;       //清过热停机故障；
+                    DJ_FAULT_CLR;
+
                 }
             }
             else
             {
-                temp_stop_HF = 0;
+                Mtemp_stop_HF = 0;
             }
 
             //母线电压
@@ -1301,30 +1275,33 @@ void run_alarm_2(void)  //1ms
                 {
                     udc_stop_HF = 0;
                     errors2 &= 0xFFFD;        //清过压停机故障
+                    errors2 &= 0xFFFB; //欠压告警
                 }
             }
             else
             {
                 udc_stop_HF = 0;
             }
-            //28V电压
-            if ((U28dc_up > 20))
+            ////控制器温度停机恢复
+            static uint16 temp_c_STOP_HF = 0;
+            if (temp_control_up > 1051)         //低于90℃  1051
             {
-                if (u28dc_stop_HF < 20)
+                if (temp_c_STOP_HF < 3000)       //3S恢复
                 {
-                    u28dc_stop_HF++;
+                    temp_c_STOP_HF++;
                 }
                 else
                 {
-                    u28dc_stop_HF = 0;
-                    U28_Low_Flag = 0;
+                    temp_c_STOP_HF = 0;
+                    errors2 &= 0xFFBF;            //清控制器过热告警
+                    Ctemp_JE_flag = 0;
+                    DJ_FAULT_CLR;
                 }
             }
             else
             {
-                u28dc_stop_HF = 0;
+                temp_c_STOP_HF = 0;
             }
-
             if (PLL.PllESpeed_M == 0)
             {
                 errors1 &= 0xFFDF;      //堵转恢复
@@ -1332,9 +1309,8 @@ void run_alarm_2(void)  //1ms
             //清标志;
             if (((errors2 & 0x0001) == 0) && ((errors2 & 0x0002) == 0)
                     && ((errors2 & 0x0004) == 0) && ((errors2 & 0x0008) == 0)
-                    && ((errors2 & 0x020) == 0) && ((errors1 & 0x0020) == 0)&&(U28_Low_Flag == 0))
+                    && ((errors2 & 0x020) == 0) && ((errors1 & 0x0020) == 0))
             {
-//               EvaRegs.COMCONA.bit.FCOMPOE = 1;    //PWM123456由相应的比较逻辑驱动//20240428刘伟增加
                 run_stop_flag = 0;
                 run_stop_cnt = 0;           //故障全部清除后，清0，再重新判断10S
             }
@@ -1352,8 +1328,6 @@ void Read_adc(void)
     static uint16 Idc_Cnt = 0;
     static uint16 Idc_sum = 0;
 
-
-
     udc0 = (sint16)(((sint32)(AdcSampVal.ADC_270vRead)*60)>>9);   //---49----317A原始
 //    udc0 = 270;
     static sint16 Udc1_cnt =0;
@@ -1370,160 +1344,90 @@ void Read_adc(void)
     }
     UDC_Temp = Udc_up;              //上传值
 
-    u28dc0 = (sint16)(((sint32)(AdcSampVal.ADIN_U28Read)*21)>>10);   //---49----317A原始
-    static sint16 U28_cnt =0;
-    static sint16 U28_sum =0;
-    if(U28_cnt < 16)
-    {
-        U28_cnt++;
-        U28_sum += u28dc0;
-    }else
-    {
-        U28_cnt = 0;
-        U28dc_up = U28_sum >>4;
-        U28_sum = 0;
-    }
+//    u28dc0 = (sint16) (((sint32) (AdcSampVal.ADIN_U28Read) * 21) >> 10); //---49----317A原始
+//    static sint16 U28_cnt = 0;
+//    static sint16 U28_sum = 0;
+//    if (U28_cnt < 16)
+//    {
+//        U28_cnt++;
+//        U28_sum += u28dc0;
+//    }
+//    else
+//    {
+//        U28_cnt = 0;
+//        U28dc_up = U28_sum >> 4;
+//        U28_sum = 0;
+//    }
 
-        if((AdcSampVal.ImRead>AdcSampVal.ImMeasOffset)&&(PowerOnDelayFlag == 1))
-        {
-            idc0 = (sint16)(((sint32)(AdcSampVal.ImRead-AdcSampVal.ImMeasOffset)*154)>>10);
-            //Idc_tmp = Idc_tmp + ((idc0-Idc_tmp + 1)>>1);
-        }else
-        {
-            idc0 = 0;
-        }
-        if(Idc_Cnt<32)
-        {
-            Idc_Cnt++;
-            Idc_sum += idc0;
-        }else
-        {
-            Idc_Cnt = 0;
-            Idc_up = Idc_sum>>5;
-           Idc_sum = 0;
-        }
+    if ((AdcSampVal.ImRead > AdcSampVal.ImMeasOffset)
+            && (PowerOnDelayFlag == 1))
+    {
+        idc0 = (sint16) (((sint32) (AdcSampVal.ImRead - AdcSampVal.ImMeasOffset)
+                * 154) >> 10);
+        //Idc_tmp = Idc_tmp + ((idc0-Idc_tmp + 1)>>1);
+    }
+    else
+    {
+        idc0 = 0;
+    }
+    if (Idc_Cnt < 32)
+    {
+        Idc_Cnt++;
+        Idc_sum += idc0;
+    }
+    else
+    {
+        Idc_Cnt = 0;
+        Idc_up = Idc_sum >> 5;
+        Idc_sum = 0;
+    }
     //温度求平均
-    static uint16 c_tmpr = 0;
-    static sint16 c_tmprup = 0;
-    static uint32 temp_c_sum = 0;
+    static sint16 c_tmpr = 0;
+    static sint32 temp_c_sum = 0;
     static uint16 temp_c_cnt = 0;
     //--------------------------控制器温度----------------------------
-//    c_tmpr = (Adc_Calibration(AdcSampVal.ADC_PTSHRead));
-        c_tmpr = AdcSampVal.ADC_PTSHRead;
-        if(temp_c_cnt<768)
-        {
-            temp_c_cnt++;
-            temp_c_sum += c_tmpr;
-            if(temp_c_cnt==255)
-            {
-                temp_c_sum = temp_c_sum>>8;//直接相加temp_c_sum数据溢出
-            }
-            if(temp_c_cnt==511)
-            {
-                temp_c_sum = temp_c_sum>>8;//直接相加temp_c_sum数据溢出
-            }
-        }else
-        {
-            temp_c_cnt = 0;
-            temp_control_up = temp_c_sum>>8;
-            temp_c_sum = 0;
-        }
+    //c_tmpr = (Adc_Calibration(AdcSampVal.ADC_PTSHRead));
+ //    c_tmpr = KZQ_TEMP_CAL(AdcSampVal.ADC_PTSHRead);
+    c_tmpr = AdcSampVal.ADC_PTSHRead;
+    if (temp_c_cnt < 1024)
+    {
+        temp_c_cnt++;
+        temp_c_sum += (uint32)c_tmpr;
+    }
+    else
+    {
+        temp_c_cnt = 0;
+        temp_control_up = (sint16)(temp_c_sum >> 10);
+        temp_c_sum = 0;
+    }
 
-// 电机温度计算，并联电阻2K；
-        // 电机温度计算，串联电阻1K, 2.5V；
-  //      static uint16 m_tmpr = 0;
-        static sint16 m_tmprup = 0;
-        static uint32 m_tmprup_sum = 0;
-        static uint16 m_tmprup_cnt = 0;
+    // 电机温度计算，并联电阻2K；
+    // 电机温度计算，串联电阻1K, 2.5V；
+    static sint16 m_tmprup = 0;
+    static sint32 m_tmprup_sum = 0;
+    static uint16 m_tmprup_cnt = 0;
 
-        m_tmpr = (Adc_Calibration(AdcSampVal.ADC_M_PTSHRead));
-    //    m_tmpr = AdcSampVal.ADC_M_PTSHRead;
-        if(m_tmpr<=2087)             //-25
-        {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*674)>>12)- 368);
-        }
-        else if(m_tmpr<=2237)//0
-        {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*683)>>12)- 368 );
-        }
-        else if(m_tmpr<=2343) //20
-        {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*773)>>12)- 422 );
-        }
-        else if(m_tmpr<=2503)          //50
-        {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*768)>>12) - 419);
-        }
-        else if(m_tmpr<=2626)          //75
-        {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*833)>>12) - 459);
-        }
-        else if(m_tmpr <= 2741)        //100
-        {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*890)>>12) - 496);
-        }
-        else if(m_tmpr<=2854)                  //125℃
-        {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*906)>>12) - 506);
-        }
-        else if(m_tmpr <= 2961)               //150℃
-        {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*957)>>12) - 542);
-        }
-        else if(m_tmpr <= 3062)               //175℃
-        {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*1014)>>12) - 583);
-        }
-        else if(m_tmpr <= 3161)            //200℃
-        {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*1034)>>12) - 598);
-        }
-        else if(m_tmpr <= 3253)            //225℃
-        {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*1113)>>12) - 659);
-        }
-        else
-        {
-            m_tmprup = (sint16)(((((Uint32)m_tmpr)*1113)>>12) - 659);
-        }
+//    m_tmpr = (Adc_Calibration(AdcSampVal.ADC_M_PTSHRead));
+//    m_tmprup = DJ_TEMP_CAL(AdcSampVal.ADC_M_PTSHRead);
+    m_tmprup = AdcSampVal.ADC_M_PTSHRead;
 
-        m_tmprup += 60;
-        if(m_tmprup>369)
-        {
-            m_tmprup = 60;
-        }
-        if(m_tmprup<=0)
-        {
-            m_tmprup = 0;
-        }
+    if(m_tmprup>=2108)
+    {
+        m_tmprup = 1501;
+    }
 
-        if(m_tmprup_cnt<768)
-        {
-            m_tmprup_cnt++;
-            m_tmprup_sum += m_tmprup;
-            if(m_tmprup_cnt==255)
-            {
-                m_tmprup_sum = m_tmprup_sum>>8;//直接相加 m_tmprup_sum数据溢出
-            }
-            if(m_tmprup_cnt==511)
-            {
-                m_tmprup_sum = m_tmprup_sum>>8;//直接相加 m_tmprup_sum数据溢出
-            }
-        }else
-        {
-            m_tmprup_cnt = 0;
-            temp_motor_up = m_tmprup_sum>>8;
-            m_tmprup_sum = 0;
+    if(m_tmprup_cnt < 1024)
+    {
+        m_tmprup_cnt++;
+        m_tmprup_sum += (uint32)m_tmprup;
+    }else
+    {
+        m_tmprup_cnt = 0;
+        temp_motor_up = (sint16)(m_tmprup_sum >> 10);
+        m_tmprup_sum = 0;
+    }
 
-            if(temp_motor_up<60)
-            {
-                temp_motor_up = 0x8000+(60-temp_motor_up);
 
-            }else
-            {
-                temp_motor_up = temp_motor_up-60;
-            }
-        }
 }
 
 
@@ -1562,64 +1466,9 @@ void speed_set(void)
     }
 /**************实时功率计算***************/
     if(run_JE_flag == 0)
-      {
-          if(command==0x03)           //低档
-          {
-              if((Motor_Number==1)||(Motor_Number==2)||(Motor_Number==3))
-              {
-                  SpeedCommond(7350);//刘伟20220812新乡增加
-                  ACPowerLim = 8600;
-              }
-              if((Motor_Number==4)||(Motor_Number==5)||(Motor_Number==6))       //低档
-              {
-                  SpeedCommond(7500);//刘伟20220812新乡增加
-                  ACPowerLim = 11300;
-              }
-              if((Motor_Number==7)||(Motor_Number==8))
-              {
-                 SpeedCommond(10000);
-                 ACPowerLim = 9450;
-              }
-          }
-          if(command==0x05)           //中档
-          {
-              if((Motor_Number==1)||(Motor_Number==2)||(Motor_Number==3))
-              {
-                   SpeedCommond(8450);
-                   ACPowerLim = 12825;
-              }
-              if((Motor_Number==4)||(Motor_Number==5)||(Motor_Number==6))
-              {
-                  SpeedCommond(7900);//刘伟20220812新乡增加
-                  ACPowerLim = 13000;//12825用户处对应2.72KW,20220812日调试参数13200，高温下可能会超2.8KW，2022年8月17日更改为13000
-              }
-              if((Motor_Number==7)||(Motor_Number==8))
-              {
-                 SpeedCommond(10000);
-                 ACPowerLim = 9450;
-              }
-              else
-              {
-              }
-          }
-          if(command == 0x06)        //高档
-          {
-              if((Motor_Number==1)||(Motor_Number==2)||(Motor_Number==3))
-              {
-                   SpeedCommond(10800);
-                   ACPowerLim = 16875;
-              }
-              if((Motor_Number==4)||(Motor_Number==5)||(Motor_Number==6))
-              {
-                   SpeedCommond(9250);//liuwei 20220811新乡修改  8900-9250
-                   ACPowerLim = 19800;//14.9   liuwei20220811新乡修改
-              }
-              if((Motor_Number==7)||(Motor_Number==8))
-              {
-                  SpeedCommond(11000);
-                  ACPowerLim = 10125;
-              }
-          }
+    {
+
+         SpeedCommond(16000);
 #if DEBUG_EN
           if(command == 0x08)
           {
@@ -1649,24 +1498,47 @@ void speed_set(void)
 
           }
 #endif
-      }
+    }
     else
     {
-        if(command==0x03||command==0x05||command == 0x06)           //所有档位转速降为3000
-          {
-              if((Motor_Number==1)||(Motor_Number==2)||(Motor_Number==3))
-              {
-                  SpeedCommond(3000);
-              }
-              if((Motor_Number==4)||(Motor_Number==5)||(Motor_Number==6))
-              {
-                  SpeedCommond(3000);
-              }
-              if((Motor_Number==7)||(Motor_Number==8))
-              {
-                 SpeedCommond(3000);
-              }
-          }
+        if(Ctemp_JE_flag == 1)
+        {
+            SpeedCommond(16000);  //20240920确定降额多少转速  14200
+        }
+        else if(Ctemp_JE_flag == 2)
+        {
+            SpeedCommond(14200);  //20240920确定降额多少转速  14200
+        }
+        else
+        {}
+        //根据电压调节转速功能
+        if (ts_flag == 1)
+        {
+            if ((Udc_up < 235) && (Udc_up > 180))
+            {
+                ts_speed = (sint16) (145 * Udc_up - 16075);    //20240226
+                if (ts_speed < 10025)
+                {
+                    ts_speed = 10025;
+                }
+                else if (ts_speed > 18000)
+                {
+                    ts_speed = 18000;
+                }
+                else
+                {
+                    SpeedCommond (ts_speed);
+                }
+            }
+
+        }
+        else
+        {}
+        if(UDC_High_Flag == 1)
+        {
+            SpeedCommond(14200);  //20240920确定降额多少转速  14200
+        }
+//        SpeedCommond(3000);  //20240920确定降额多少转速  14200
     }
 
 /******************实际转速设定****************/
@@ -1846,4 +1718,200 @@ void read_e2prom(Uint16 start_addr_r)           //读取E2PROM数据
     JM71180_CS = 1;
 }
 
+//int16 DJ_TEMP_CAL(Uint16 TEMP_SZL)
+//{
+//    int16 OUT_TMPR = 0;
+//    if(TEMP_SZL < 1160)  //-55摄氏度
+//    {
+//        OUT_TMPR = -55;
+//    }
+//    else if(TEMP_SZL < 1220)  //-50摄氏度~-40摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*186>>10)-262);
+//    }
+//    else if(TEMP_SZL < 1250)  //-40摄氏度~-30摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*640>>10)-802);
+//    }
+//    else if(TEMP_SZL < 1290)  //-30摄氏度~-20摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*276>>10)-365);
+//    }
+//    else if(TEMP_SZL < 1320)  //-20摄氏度~-10摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*310>>10)-406);
+//    }
+//    else if(TEMP_SZL < 1350)  //-10摄氏度~ 0摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*301>>10)-394);
+//    }
+//    else if(TEMP_SZL < 1390)  // 0摄氏度~ 10摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*331>>10)-433);
+//    }
+//    else if(TEMP_SZL < 1420)  // 10摄氏度~ 20摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*331>>10)-433);
+//    }
+//    else if(TEMP_SZL < 1450)  // 20摄氏度~ 30摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*353>>10)-463);
+//    }
+//    else if(TEMP_SZL < 1480)  // 30摄氏度~ 40摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*353>>10)-463);
+//    }
+//    else if(TEMP_SZL < 1510)  // 40摄氏度~ 50摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*353>>10)-463);
+//    }
+//    else if(TEMP_SZL < 1530)  // 50摄氏度~ 60摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*394>>10)-522);
+//    }
+//    else if(TEMP_SZL < 1560)  // 60摄氏度~ 70摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*379>>10)-500);
+//    }
+//    else if(TEMP_SZL < 1590)  // 70摄氏度~ 80摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*379>>10)-500);
+//    }
+//    else if(TEMP_SZL < 1610)  // 80摄氏度~ 90摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*410>>10)-547);
+//    }
+//    else if(TEMP_SZL < 1630)  // 90摄氏度~ 100摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*445>>10)-602);
+//    }
+//    else if(TEMP_SZL < 1660)  // 100摄氏度~ 110摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*427>>10)-573);
+//    }
+//    else if(TEMP_SZL < 1680)  // 110摄氏度~ 120摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*410>>10)-546);
+//    }
+//    else if(TEMP_SZL < 1700)  // 120摄氏度~ 130摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*512>>10)-712);
+//    }
+//    else if(TEMP_SZL < 1720)  // 130摄氏度~ 140摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*487>>10)-671);
+//    }
+//    else if(TEMP_SZL < 1750)  // 140摄氏度~ 150摄氏度
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*466>>10)-635);
+//    }
+//    else  // 150摄氏度以上
+//    {
+//        OUT_TMPR = (sint16)((((Uint32)TEMP_SZL)*500>>10)-692);
+//    }
+//    if(OUT_TMPR > 200)
+//    {
+//       OUT_TMPR = 0;
+//    }
+//
+//    return OUT_TMPR;
+//}
 
+//int16 KZQ_TEMP_CAL(Uint16 KZQ_TEMP_SZL)
+//{
+//    int16 KZQ_OUT_TMPR = 0;
+//    if(KZQ_TEMP_SZL < 1160)  //-55摄氏度
+//    {
+//        KZQ_OUT_TMPR = -55;
+//    }
+//    else if(KZQ_TEMP_SZL < 1220)  //-50摄氏度~-40摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*186>>10)-262);
+//    }
+//    else if(KZQ_TEMP_SZL < 1250)  //-40摄氏度~-30摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*640>>10)-802);
+//    }
+//    else if(KZQ_TEMP_SZL < 1290)  //-30摄氏度~-20摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*276>>10)-365);
+//    }
+//    else if(KZQ_TEMP_SZL < 1320)  //-20摄氏度~-10摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*310>>10)-406);
+//    }
+//    else if(KZQ_TEMP_SZL < 1350)  //-10摄氏度~ 0摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*301>>10)-394);
+//    }
+//    else if(KZQ_TEMP_SZL < 1390)  // 0摄氏度~ 10摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*331>>10)-433);
+//    }
+//    else if(KZQ_TEMP_SZL < 1420)  // 10摄氏度~ 20摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*331>>10)-433);
+//    }
+//    else if(KZQ_TEMP_SZL < 1450)  // 20摄氏度~ 30摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*353>>10)-463);
+//    }
+//    else if(KZQ_TEMP_SZL < 1480)  // 30摄氏度~ 40摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*353>>10)-463);
+//    }
+//    else if(KZQ_TEMP_SZL < 1510)  // 40摄氏度~ 50摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*353>>10)-463);
+//    }
+//    else if(KZQ_TEMP_SZL < 1530)  // 50摄氏度~ 60摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*394>>10)-522);
+//    }
+//    else if(KZQ_TEMP_SZL < 1560)  // 60摄氏度~ 70摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*379>>10)-500);
+//    }
+//    else if(KZQ_TEMP_SZL < 1590)  // 70摄氏度~ 80摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*379>>10)-500);
+//    }
+//    else if(KZQ_TEMP_SZL < 1610)  // 80摄氏度~ 90摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*410>>10)-547);
+//    }
+//    else if(KZQ_TEMP_SZL < 1630)  // 90摄氏度~ 100摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*445>>10)-602);
+//    }
+//    else if(KZQ_TEMP_SZL < 1660)  // 100摄氏度~ 110摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*427>>10)-573);
+//    }
+//    else if(KZQ_TEMP_SZL < 1680)  // 110摄氏度~ 120摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*410>>10)-546);
+//    }
+//    else if(KZQ_TEMP_SZL < 1700)  // 120摄氏度~ 130摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*512>>10)-712);
+//    }
+//    else if(KZQ_TEMP_SZL < 1720)  // 130摄氏度~ 140摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*487>>10)-671);
+//    }
+//    else if(KZQ_TEMP_SZL < 1750)  // 140摄氏度~ 150摄氏度
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*466>>10)-635);
+//    }
+//    else  // 150摄氏度以上
+//    {
+//        KZQ_OUT_TMPR = (sint16)((((Uint32)KZQ_TEMP_SZL)*500>>10)-692);
+//    }
+//    if(KZQ_OUT_TMPR > 155)
+//    {
+//        KZQ_OUT_TMPR = 155;
+//    }
+
+//    return KZQ_OUT_TMPR;
+//}

@@ -19,7 +19,7 @@
 #include "MotorPara.h"
 
 extern const MotorPara *pMTParam;
-extern sint16 motornumber;
+//extern sint16 motornumber;
 
 //2kW 林泉电机
 const MotorPara c_MotorParam1 =
@@ -31,17 +31,17 @@ const MotorPara c_MotorParam1 =
     2200,                      // MT_RatePower: 电机额定功率2200W
     0,                         // MT_MaxCurrent:电机最大电流0.01A
     0,                         // MT_MaxPower:电机最大功率1W
-    12000,                     // MT_RateSpd: 电机额定转速12000rpm
-    15000,                     // MT_MaxSpd: 电机最大转速15000rpm
+    18000,                     // MT_RateSpd: 电机额定转速12000rpm
+    19000,                     // MT_MaxSpd: 电机最大转速15000rpm
 
     2,                         // MT_PolePairs: 电机极对数2对
     1,                         // RV_PolePairs:旋转变压器极对数1对
 
     1,                         // MT_ResistRadixPoint: 电阻精度小数点后1位(0 1 2 3:  默认=1)
-    4580,                       // MT_StatResist: 电机电阻 458mΩ(默认0.1mΩ)
+    1014,                       // MT_StatResist: 电机电阻 458mΩ(默认0.1mΩ)
     1,                         // MT_InductRadixPoint: 电感精度小数点后1位(0 1 2 3:  默认=1)
-    10000,                      // MT_StatInductD： 电机直轴电感1.18mHuH(默认0.1uH)
-    10000,                      // MT_StatInductQ： 电机交轴电感uH(默认0.1uH)
+    3450,                      // MT_StatInductD： 电机直轴电感1.18mHuH(默认0.1uH)
+    3450,                      // MT_StatInductQ： 电机交轴电感uH(默认0.1uH)
     0,                         // MT_Inertia: 电机转动惯量
     18,                         // MT_Posif: 电机转子磁链: 0.0529Wb (默认 1mWb) (乘0.6为32)
 
@@ -142,17 +142,14 @@ boolean InitMotorParam(uint16 MotorSN)
     case 1:
         p = &c_MotorParam1;
         b_InitState = TRUE;
-        motornumber = 1;
         break;
     case 2:
         p = &c_MotorParam2;
         b_InitState = TRUE;
-        motornumber = 2;
         break;
     case 3:
         p = &c_MotorParam3;
         b_InitState = TRUE;
-        motornumber = 3;
         break;
 
     default:

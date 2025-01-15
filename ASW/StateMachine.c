@@ -93,120 +93,27 @@ void Init(void)
     ACPowerLim = 20250;
     if(motor_flag==0)
     {
-        //1-2-3:3.2KW   4-5-6:4KW  7-8:2KW
-        if((Motor_Number==1)||(Motor_Number==2)||(Motor_Number==3))
-        {
-            motor_flag = 1;
-            InitMotorParam(2);     // 使用电机2，3.2kW电机
-            InitDriverParam(1);    //
-            IF_CURRENT = 4;
-
-            IabcProLim = 188;//3.2Kw电机相电流峰值为25A，按照1.5倍保护，设置为37.5A
-
-            g_AsrOutMax = 4915 + 328;//3.2Kw电机相电流峰值为25A，按照1.2倍过载设置峰值限制为30A+2A
-            g_AsrOutMin = -g_AsrOutMax;//IQ13
-
-            Is_Lim = 4915;///有效值保护Is=30A
-
-            g_AcrKp = 25;          //800Hz带宽
-            g_AcrKi = 12801;         //
-
-            g_WDKp = 18;            //Q4格式
-            g_WDKi = 650 ;          //Q17格式
-
-            g_PllKp = 10053;
-            g_PllKi = 100;
-
-            g_SMO_F = 7756;
-            g_SMO_G = 1905;
-            g_SMO_Ksw = 8800;
-
-            g_AsrKp_Sensorless = 28;        //IQ19 原28 20211213改为18    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
-            g_AsrKi_Sensorless = 58;        //IQ19 原52 20211213改为30
-
-            g_SpeedSlope_close = 4500;
-
-            g_AngleDiff = -4000;
-
-//            if(Read_eprom_flag==0)          //硬线模式下，不允许存储电机编码
-//            {
-//                Motor_Number_First = Motor_Number;      //上电后收第一次电机编号
-//                write_e2prom(0xFFF0);
-//            }
-        }
-        else if((Motor_Number==4)||(Motor_Number==5)||(Motor_Number==6))
-        {
-            motor_flag = 1;
-            InitMotorParam(3);     // 使用电机3，4kW电机
-            InitDriverParam(1);    //
-            IF_CURRENT = 8;
-
-            IabcProLim = 233;//4Kw电机相电流峰值为31A，按照1.5倍保护，设置为46.5A
-//            IabcProLim = 100;//4Kw电机相电流峰值为31A，按照1.5倍保护，设置为20A
-
-            g_AsrOutMax = 6094 + 328;//4Kw电机相电流峰值为31A，按照1.2倍过载设置峰值限制为37.2A+2A
-            g_AsrOutMin = -g_AsrOutMax;//IQ13
-
-            Is_Lim = 6094;///有效值保护Is=37.2A
-
-//              g_AcrKp = 29;         // 林泉电机P参数
-//              g_AcrKi = 7618;       // 林泉电机I参数
-                g_AcrKp = 16;         //新航电机P参数
-                g_AcrKi = 5167;       //新航电机I参数
-
-            g_WDKp = 18 ;           //Q4格式
-            g_WDKi = 650 ;          //Q17格式
-
-            g_PllKp = 10053;//20240426对锁相环参数进行分离并且由原1000 10 改为1200 40 1500 40
-            g_PllKi = 100;
-
-//            g_SMO_F = 7901;//林泉电机
-//            g_SMO_G = 1261;//林泉电机
-                g_SMO_F = 7882;//新航电机
-                g_SMO_G = 2187;//新航电机
-                g_SMO_Ksw = 8800;
-
-
-            g_SpeedSlope_close = 4500;
-
-//            g_AsrKp_Sensorless = 36;        //林泉电机
-//            g_AsrKi_Sensorless = 59;        //林泉电机
-                g_AsrKp_Sensorless = 28;        //新航电机
-                g_AsrKi_Sensorless = 45;        //新航电机
-
-            g_AngleDiff = -4000;
-//            Motor_Number_First = Motor_Number;      //上电后收第一次电机编号
-//            write_e2prom(0xFFF0);
-//            if(Read_eprom_flag==0)
-//            {
-//                Motor_Number_First = Motor_Number;      //上电后收第一次电机编号
-//                write_e2prom(0xFFF0);
-//            }
-        }
-        else if((Motor_Number==7)||(Motor_Number==8))
-        {
             motor_flag = 1;
             InitMotorParam(1);     // 使用电机1，2kW电
             InitDriverParam(1);    //
-            IF_CURRENT = 3;
+            IF_CURRENT = 6;  //8
 
-            IabcProLim = 125;//2Kw电机相电流峰值为16A，按照1.5倍保护，设置为24A
+            IabcProLim = 200;//2Kw电机相电流峰值为16A，按照1.5倍保护，设置为25A
 
-            g_AsrOutMax = 3145 + 328;//2Kw电机相电流峰值为16A，按照1.2倍过载设置峰值限制为19.2A+2A
+            g_AsrOutMax = 4587;//2Kw电机相电流峰值为30A，按照1.2倍过载设置峰值限制为30A
             g_AsrOutMin = -g_AsrOutMax;//IQ13
 
-            Is_Lim = 3145;///有效值保护Is=19.2A
+            Is_Lim = 4587 + 328;///有效值保护Is=30A+2A
 
-            g_AcrKp = 32;//新航电机
-            g_AcrKi = 12832;//新航电机
-//                        g_AcrKp = 33;//林泉电机
-//                        g_AcrKi = 10953;//林泉电机
+            g_AcrKp = 13;//电机
+            g_AcrKi = 3092;//电机
 
-            g_SMO_F = 7798;//新航电机
-            g_SMO_G = 1122;//新航电机
-            g_SMO_Ksw = 11468;//0.7
-//                        g_SMO_F = 7861;//林泉电机
-//                        g_SMO_G = 1472;//林泉电机
+//            g_AcrKp = 25;//电机
+//            g_AcrKi = 12801;//电机
+
+            g_SMO_F = 7951;//电机
+            g_SMO_G = 4748;//电机
+            g_SMO_Ksw = 8800;//0.5
 
             g_PllKp = 10053;
             g_PllKi = 100;
@@ -221,17 +128,6 @@ void Init(void)
 
             g_AngleDiff = -4000;
 
-//            Motor_Number_First = Motor_Number;      //上电后收第一次电机编号
-//            write_e2prom(0xFFF0);
-//            if(Read_eprom_flag==0)
-//            {
-//                Motor_Number_First = Motor_Number;      //上电后收第一次电机编号
-//                write_e2prom(0xFFF0);
-//            }
-        }
-        else
-        {
-        }
     }
 
     if((swtich_init == 1) && (motor_flag == 1))

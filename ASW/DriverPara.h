@@ -23,7 +23,7 @@
 #include "Platform_Types.h"
 
 
-#define  I_BASE_I_BASE_3  (7500)
+#define  I_BASE_I_BASE_3  (7500)/////电流基值：50A 7500==50*50*3
 
 typedef struct DriverParam_DEF {
 uint16 OEM_DriverSN;          // 驱动器型号

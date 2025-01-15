@@ -467,8 +467,8 @@ void StartSensorless(void)
 
     g_ACRCNT ++;    // 电流环计算次数
 
-    AdcSampVal.IaMeas = -(sint16)((((sint32)(AdcSampVal.IaRead - AdcSampVal.IaMeasOffset)) * g_k_Curr_SmpToPU) >> 10);  //已标幺，,LYF,ZXY,XDX 电流基值50A 标幺成Q13格式
-    AdcSampVal.IcMeas = -(sint16)((((sint32)(AdcSampVal.IcRead - AdcSampVal.IcMeasOffset)) * g_k_Curr_SmpToPU) >> 10);  //已标幺,LYF,ZXY,XDX
+    AdcSampVal.IaMeas = (sint16)((((sint32)(AdcSampVal.IaRead - AdcSampVal.IaMeasOffset)) * g_k_Curr_SmpToPU) >> 10);  //已标幺，,LYF,ZXY,XDX 电流基值50A 标幺成Q13格式
+    AdcSampVal.IcMeas = (sint16)((((sint32)(AdcSampVal.IcRead - AdcSampVal.IcMeasOffset)) * g_k_Curr_SmpToPU) >> 10);  //已标幺,LYF,ZXY,XDX
     AdcSampVal.IbMeas = 0 - AdcSampVal.IcMeas - AdcSampVal.IaMeas;                                                     //计算Ib电流
 
     Is.A = AdcSampVal.IaMeas;    //将实际电流标幺值给到坐标变换结构体变量
@@ -690,23 +690,23 @@ void StartSensorless(void)
                 {
                 // 扇区1(0,60°)  电角度
                 case 0:
-                    Angle_VF = 16383;//90°
+                    Angle_VF = -5463;//90°
                     break;
                 // 扇区2(60,120°)
                 case 1:
-                    Angle_VF = 27305;//150°
+                    Angle_VF = -5463;//150°
                     break;
                 // 扇区3(120,180°)
                 case 2:
-                    Angle_VF = -27305;//210°
+                    Angle_VF = 0;//210°
                     break;
                 // 扇区4(180,240°)
                 case 3:
-                    Angle_VF = -16383;//270
+                    Angle_VF = 0;//270
                     break;
                 // 扇区5(240,300°)
                 case 4:
-                    Angle_VF = -5463;//330°
+                    Angle_VF = 0;//330°
                     break;
                 // 扇区6(300,360°)
                 case 5:
@@ -717,7 +717,7 @@ void StartSensorless(void)
                 }
 //********************按照100ms周期控制切换状态**************//
                 m_sector_cnt++;
-                if(m_sector_cnt>99)
+                if(m_sector_cnt>499)
                 {
                     m_sector_cnt = 0;
                     m_sector++;
