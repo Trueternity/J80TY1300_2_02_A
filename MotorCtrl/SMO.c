@@ -66,12 +66,13 @@ void SmoCalc(SMO_STRUCT *p)
                              + (((sint32)p->Smo_G * (sint32)(p->SmoUalpha - p->SmoEZalpha - p->SmoEUalpha))>>14));
     p->SmoEIbeta = (sint16)( (((sint32)p->Smo_F * (sint32)p->SmoEIbeta)>>13)
                            + (((sint32)p->Smo_G * (sint32)(p->SmoUbeta - p->SmoEZbeta - p->SmoEUbeta))>>14));
-//    //符号函数（无斜坡）
+
+    //    //符号函数（无斜坡）
 //    p->SmoEZalpha = (sint16)(((sint32)SignFcn(p->SmoEIalpha - p->SmoIalpha) * p->Smo_Ksw) >> 14);
 //    p->SmoEZbeta  = (sint16)(((sint32)SignFcn(p->SmoEIbeta - p->SmoIbeta) * p->Smo_Ksw) >> 14);
     //符号函数（有斜坡）*****************偏移值为Q13格式，偏移范围为0-8192，按照偏移超过0.1进入饱和，选取819参数
-    p->SmoEZalpha = (sint16)(((sint32)SlopeFcn((p->SmoEIalpha - p->SmoIalpha),IQ13(0.02)) * p->Smo_Ksw) >> 14);
-    p->SmoEZbeta  = (sint16)(((sint32)SlopeFcn((p->SmoEIbeta - p->SmoIbeta),IQ13(0.02)) * p->Smo_Ksw) >> 14);
+    p->SmoEZalpha = (sint16)(((sint32)SlopeFcn((p->SmoEIalpha - p->SmoIalpha),IQ13(0.01)) * p->Smo_Ksw) >> 14);
+    p->SmoEZbeta  = (sint16)(((sint32)SlopeFcn((p->SmoEIbeta - p->SmoIbeta),IQ13(0.01)) * p->Smo_Ksw) >> 14);
  //   if(LowVolFlag)
  //   {
  //       p->SmoEUalpha = RCFilter(p->SmoEZalpha, p->SmoEUalpha, tempSmoVol_a);   //参数20
@@ -112,7 +113,7 @@ void InitPLL_Param(PLL_STRUCT *p)
         p->PLL_IntgMax = 0;
     }
     p->PLL_IntgMin = -p->PLL_IntgMax;
-    p->PllSpd_a = CalcFilterCoef(50, 10000);    //计算速度滤波器参数(IQ15)
+    p->PllSpd_a = CalcFilterCoef(100, 14706);    //计算速度滤波器参数(IQ15)
 }
 
 void ClearPLL_Param(PLL_STRUCT *p)
@@ -194,7 +195,7 @@ void PllCalc(PLL_STRUCT *p)
         }
 //TODO
 //    p->PllTheta = p->PllTheta + ((p->PLL_SpeedPidOut + temperary)/20000)<<15;
-    p->PllTheta = p->PllTheta + (sint16)( ((sint32)(p->PLL_SpeedPidOut + temperary)*534)>>10 );//转速的单位是弧度每秒，534==（转速平均值*（1/10000）/2Π）*65536*1024
+    p->PllTheta = p->PllTheta + (sint16)( ((sint32)(p->PLL_SpeedPidOut + temperary)*363)>>10 );//转速的单位是弧度每秒，534==（转速平均值*（1/10000）/2Π）*65536*1024
     //速度滤波
     p->PllESpeed = RCFilter(p->PLL_SpeedPidOut, p->PllESpeed, p->PllSpd_a);
     p->PllESpeed_M = (sint16)((((sint32)p->PllESpeed * 19557) >> 11) / pMTParam->MT_PolePairs);

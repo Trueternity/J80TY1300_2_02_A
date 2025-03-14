@@ -47,7 +47,7 @@ void Assign_ISR(void)
 //    PieVectTable.ECAN0INTA = &ISRECan0;
 //    PieVectTable.ECAN1INTA = &ISRECan1;
 
-    PieVectTable.XINT1 = &FaultISR;//20240428刘伟增加
+//    PieVectTable.XINT1 = &FaultISR;//20240428刘伟增加
     EDIS;
 
 // Connect the watchdog to the WAKEINT interrupt of the PIE

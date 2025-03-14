@@ -37,6 +37,8 @@ boolean CalcADC_IsInitVal(ADCSAMPLE_STRUCT *p)
     static sint32 m_IcInitVal = 0;
     static sint32 m_IdcInitVal = 0;
     static sint16 i = 1;
+    static sint16 Udc_Max = 0;
+    static sint16 Udc_Min = 450;
 
     sint16 m_IaADCDev;
     sint16 m_IcADCDev;
@@ -58,7 +60,7 @@ boolean CalcADC_IsInitVal(ADCSAMPLE_STRUCT *p)
     m_IcState = (m_IcADCDev < 681) ? TRUE : FALSE;
     m_IdcState = (m_IdcADCDev < 681) ? TRUE : FALSE;
 
-    if(m_IaState && m_IcState)
+    if(m_IaState && m_IcState && m_IdcState)
     {
         IsAdcValDiag = TRUE;   // 零点检测无故障
     }
@@ -76,6 +78,16 @@ boolean CalcADC_IsInitVal(ADCSAMPLE_STRUCT *p)
             m_IcInitVal += (sint32)p->IcRead;
             m_IdcInitVal += (sint32)p->ImRead;
             i++;
+            /////选取标定滤波后的最大母线电压
+            if(Udc_up > Udc_Max)
+            {
+                Udc_Max = Udc_up;
+            }
+            /////选取标定滤波后的最小母线电压
+            if(Udc_up < Udc_Min)
+            {
+                Udc_Min = Udc_up;
+            }
 
         }
 
@@ -89,17 +101,39 @@ boolean CalcADC_IsInitVal(ADCSAMPLE_STRUCT *p)
 
 //            p->IaMeasOffset = 2048;
 //            p->IcMeasOffset = 2048;
+            if((Udc_Max - Udc_Min)<=20)
+            {
+                GlobleFlag.b_InitADCSampValEn = FALSE;    //清除零点采样标志位
+                GlobleFlag.b_PWMDisEn = 1;                //关闭PWM标志位
+                SamZeroFin = 1;
 
-            GlobleFlag.b_InitADCSampValEn = FALSE;    //清除零点采样标志位
-            GlobleFlag.b_PWMDisEn = 1;                //关闭PWM标志位
-            SamZeroFin = 1;
+                SelfCheckDelay = 0;
+
+            }
+            else
+            {
+                SelfCheckDelay = 10000;
+                SelfCheck_Step = 0;
+            }
             m_IaInitVal = 0;                          // 零点计算值清零，防止下次计算多累加一次
             m_IcInitVal = 0;                          // 零点计算值清零，防止下次计算多累加一次
             m_IdcInitVal = 0;                          // 零点计算值清零，防止下次计算多累加一次
             i = 1;                                    // 清除采样次数计数器，方便下次计算零点
+            Udc_Max = 0;
+            Udc_Min = 450;
         }
     }
-    else{}
+    else
+    {
+        SelfCheckDelay = 14700;
+        m_IaInitVal = 0;
+        m_IcInitVal = 0;
+        m_IdcInitVal = 0;
+        i = 1;
+        Udc_Max = 0;
+        Udc_Min = 450;
+        SelfCheck_Step = 0;
+    }
 
     return IsAdcValDiag;
 }

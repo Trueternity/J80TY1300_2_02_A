@@ -98,22 +98,24 @@ void Init(void)
             InitDriverParam(1);    //
             IF_CURRENT = 6;  //8
 
-            IabcProLim = 200;//2Kw电机相电流峰值为16A，按照1.5倍保护，设置为25A
+  //          IabcProLim = 200;//2Kw电机相电流峰值为16A，按照1.5倍保护，设置为25A
+            IabcProLim = 250;//2Kw电机相电流峰值为16A，按照1.5倍保护，设置为25A
 
             g_AsrOutMax = 4587;//2Kw电机相电流峰值为30A，按照1.2倍过载设置峰值限制为30A
             g_AsrOutMin = -g_AsrOutMax;//IQ13
 
             Is_Lim = 4587 + 328;///有效值保护Is=30A+2A
 
-            g_AcrKp = 13;//电机
-            g_AcrKi = 3092;//电机
+            g_AcrKp = 13;//电机 13
+            g_AcrKi = 2103;//电机 2103
 
 //            g_AcrKp = 25;//电机
 //            g_AcrKi = 12801;//电机
 
-            g_SMO_F = 7951;//电机
-            g_SMO_G = 4748;//电机
-            g_SMO_Ksw = 8800;//0.5
+            g_SMO_F = 7951;//电机 7951
+            g_SMO_G = 2374;//电机 4748
+
+            g_SMO_Ksw = 14745;//0.5 0.8 8800 13107
 
             g_PllKp = 10053;
             g_PllKi = 100;
@@ -121,7 +123,7 @@ void Init(void)
             g_WDKp = 18 ;           //Q4格式
             g_WDKi = 650 ;          //Q17格式
 
-            g_AsrKp_Sensorless = 15;        //IQ19 原28 20211213改为18    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
+            g_AsrKp_Sensorless = 15;        //IQ19 原28 20211213改为15    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
             g_AsrKi_Sensorless = 30;        //IQ19 原52 20211213改为30
 
             g_SpeedSlope_close = 4500;
@@ -167,7 +169,7 @@ void Standby(void)
 
     if(swtich_standby == 1)
     {
-        GlobleFlag.b_PWMEn = 1;               // 使能PWM输出，为了电流零点检测更准确
+        //GlobleFlag.b_PWMEn = 1;               // 使能PWM输出，为了电流零点检测更准确
         GlobleFlag.b_InitADCSampValEn = 1;
         swtich_standby = 0;
     }

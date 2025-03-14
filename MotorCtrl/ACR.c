@@ -631,7 +631,7 @@ void StartSensorless(void)
     CalcSVPWM(&SVPWM);    //计算SVPWM
     //更新PWM占空比
     UpdatePWM_Duty(SVPWM.CompValue1 , SVPWM.CompValue2 , SVPWM.CompValue3);
-//    UpdatePWM_Duty(1780 , 1780 , 1780);
+//    UpdatePWM_Duty(637 , 637 , 637);
 
     //速度环部分，电流环达到设定运行次数后进入
     if( CURRLOOPCNT <= g_ACRCNT)
@@ -717,7 +717,7 @@ void StartSensorless(void)
                 }
 //********************按照100ms周期控制切换状态**************//
                 m_sector_cnt++;
-                if(m_sector_cnt>499)
+                if(m_sector_cnt>999)
                 {
                     m_sector_cnt = 0;
                     m_sector++;

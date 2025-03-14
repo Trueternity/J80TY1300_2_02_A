@@ -50,13 +50,13 @@
 #define RECORDLENTH  (160)
 
 //控制相关设置
-#define CURRLOOPCNT   (10)   // 电流环运行次数(次)（运行完后执行速度环）
+#define CURRLOOPCNT   (14)   // 电流环运行次数(次)（运行完后执行速度环）
 #define LEVEL         3      // 运行模式
                              // 0   VF
                              // 1   IF
                              // 2   有传感器
                              // 3   无传感器
-#define SMPTIM        (128)  // 电流零点采样次数(次)
+#define SMPTIM        (1024)  // 电流零点采样次数(次)
 #define ISOFFSET      (2048) // 电流初始采样判断参考值
 
 #define CUTSPEED      (1000)  // 有感切换无感速度点(rpm)
@@ -75,6 +75,8 @@
 /***********************************************************
 *                 全局变量声明                                                         *
 ***********************************************************/
+extern uint16 SelfCheck_Step;
+extern uint16 SelfCheckDelay;
 extern sint16 g_PWMCtrPeriod;   //PWM计数器周期值
 extern sint32 g_MachSpeed;   // 机械转速
 extern sint16 g_ACRCNT;      // 电流环运行次数
