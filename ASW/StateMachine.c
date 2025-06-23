@@ -90,18 +90,18 @@ void Init(void)
 
     StateTest.InitDown = FALSE;
 
-    ACPowerLim = 20250;
+    ACPowerLim = 21600;
     if(motor_flag==0)
     {
             motor_flag = 1;
             InitMotorParam(1);     // 使用电机1，2kW电
             InitDriverParam(1);    //
-            IF_CURRENT = 6;  //8
+            IF_CURRENT = 12;  //8
 
   //          IabcProLim = 200;//2Kw电机相电流峰值为16A，按照1.5倍保护，设置为25A
             IabcProLim = 250;//2Kw电机相电流峰值为16A，按照1.5倍保护，设置为25A
 
-            g_AsrOutMax = 4587;//2Kw电机相电流峰值为30A，按照1.2倍过载设置峰值限制为30A
+            g_AsrOutMax = 4915;//2Kw电机相电流峰值为30A，按照1.2倍过载设置峰值限制为30A
             g_AsrOutMin = -g_AsrOutMax;//IQ13
 
             Is_Lim = 4587 + 328;///有效值保护Is=30A+2A

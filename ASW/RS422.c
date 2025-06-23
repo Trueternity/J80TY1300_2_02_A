@@ -139,17 +139,17 @@ void SendHost_Data(Tx_Data *Data)
         SendArray[14] = 0;
         SendArray[15] = UDC_Temp>>1;                              //母线电压
 
-//        SendArray[16] = (temp_control_up & 0xFF00)>>8;             //控制器温度
-//        SendArray[17] = temp_control_up& 0x00FF;
+        SendArray[16] = (temp_control_up & 0xFF00)>>8;             //控制器温度
+        SendArray[17] = temp_control_up& 0x00FF;
 
-//        SendArray[18] = (temp_motor_up & 0xFF00)>>8;               //电机温度
-//        SendArray[19] = (temp_motor_up) & 0x00FF;
+        SendArray[18] = (temp_motor_up & 0xFF00)>>8;               //电机温度
+        SendArray[19] = (temp_motor_up) & 0x00FF;
 
-        SendArray[16] = (AdcSampVal.ADC_33VRead & 0xFF00)>>8;             //控制器温度
-        SendArray[17] = AdcSampVal.ADC_33VRead & 0x00FF;
+//        SendArray[16] = (AdcSampVal.ADC_33VRead & 0xFF00)>>8;             //控制器温度
+//        SendArray[17] = AdcSampVal.ADC_33VRead & 0x00FF;
 
-        SendArray[18] = (udc0 & 0xFF00)>>8;               //电机温度
-        SendArray[19] = (udc0) & 0x00FF;
+//        SendArray[18] = (udc0 & 0xFF00)>>8;               //电机温度
+//        SendArray[19] = (udc0) & 0x00FF;
 
 
         SendArray[20] = 0;
@@ -158,9 +158,9 @@ void SendHost_Data(Tx_Data *Data)
         SendArray[22] = 0x41;
         SendArray[23] = 0x01;
 
-        SendArray[24] = 24;
-        SendArray[25] = 9;
-        SendArray[26] = 21;
+        SendArray[24] = 25;
+        SendArray[25] = 6;
+        SendArray[26] = 18;
 
         for(i=0;i<27;i++)
         {

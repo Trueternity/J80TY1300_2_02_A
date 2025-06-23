@@ -90,7 +90,7 @@ void InitSMO_Param(SMO_STRUCT *p)
      p->Smo_F = g_SMO_F;     //e^(-R/Lm*Ts) (IQ13)
      p->Smo_G = g_SMO_G;     //(1/R)*(1-e^(-R/Lm*Ts)) (IQ14)
      p->Smo_Ksw = g_SMO_Ksw;   //SMO中符号函数增益 (IQ14)，暂定0.5
-     p->SmoVol_fc = 30;  //反电动势滤波器截止频率 (IQ0)
+     p->SmoVol_fc = 100;  //反电动势滤波器截止频率 (IQ0)  30
      p->SmoVol_a = CalcFilterCoef(p->SmoVol_fc, (sint16)pDRVParam->OEM_CarrWareFreq);  //计算RC滤波器迭代系数
   //   tempSmoVol_a = CalcFilterCoef(25, (sint16)pDRVParam->OEM_CarrWareFreq);
 }

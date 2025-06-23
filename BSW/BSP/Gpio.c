@@ -73,8 +73,11 @@ void InitGPIO(void)
     GpioMuxRegs.GPBMUX.bit.PWM7_GPIOB0 = 0; //配置GPIOB8为普通IO口  IO_EN
     GpioMuxRegs.GPBDIR.bit.GPIOB0 = 1;        //配置GPIOB8引脚为输出引脚
 
-//         GpioMuxRegs.GPAMUX.bit.TDIRA_GPIOA11 = 0; //配置GPIOA11为普通IO口  V28_S
-//         GpioMuxRegs.GPADIR.bit.GPIOA11 = 1;       //配置GPIOB8引脚为输出引脚
+
+
+         GpioMuxRegs.GPEMUX.bit.XINT2_ADCSOC_GPIOE1 = 0; //配置GPIOA11为普通IO口  V28_S
+         GpioMuxRegs.GPEDIR.bit.GPIOE1 = 0;       //配置GPIOB8引脚为输出引脚
+
 
     /* 驱动模块电源控制信号 */
 //    GpioMuxRegs.GPAMUX.bit.CAP3QI1_GPIOA10 = 0;

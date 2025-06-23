@@ -50,7 +50,7 @@
 #define QD_RST_DISABLE GpioDataRegs.GPBCLEAR.bit.GPIOB0 = 1
 #define QD_RST_ENABLE GpioDataRegs.GPBSET.bit.GPIOB0 = 1
 
-
+#define QD_FAULT  GpioDataRegs.GPEDAT.bit.GPIOE1
 
 
 void externalInterruptInit();
@@ -432,7 +432,7 @@ void main(void)
                 GlobleFlag.b_ThetaLocationEn = 0;
             }
             RS422Work();
-            /////测试用
+//            ///测试用
 //            if(PowerOnInitDone==1)
 //            {
 //                 TimerCounter++;
@@ -551,6 +551,7 @@ interrupt void externalInterruptIsr() {
 
 interrupt void MainISR(void)
 {
+    ClcADCISR_ACK();
 //    static sint16 s_Filter_Udc = 11469;///截止频率260Hz：0.9  Q14：14746 0.7 11469
 //    static sint16 s_Filter_Idc = 14746;///截止频率260Hz：0.9  Q14：14746 0.7 11469
     static sint16 Udc1_cnt =0;
@@ -770,7 +771,7 @@ interrupt void MainISR(void)
 
 
 //  GpioDataRegs.GPACLEAR.bit.GPIOA14 = 1;
-  ClcADCISR_ACK();
+
 
 ///**********************************************************///
     DINT;
@@ -895,6 +896,16 @@ void run_alarm_1(void)//100us
     }else
     {
         iac_stop_cnt = 0;
+    }
+
+    if(QD_FAULT)
+    {
+        temp_motor_up = 222;
+    }
+    else
+    {
+        temp_motor_up = 111;
+
     }
 
 }
@@ -1500,7 +1511,7 @@ void Read_adc(void)
         temp_c_cnt = 0;
         temp_control_up = (sint16)(temp_c_sum >> 10);
         temp_c_sum = 0;
-//        temp_control_up = test_temp;
+        //temp_control_up = test_temp;
     }
 
     // 电机温度计算，并联电阻2K；
@@ -1558,7 +1569,8 @@ void speed_set(void)
 {
 /**************实时功率计算***************/
 
-    ACPower_Temp = Udc_up*Idc_up;               //运行功率计算
+ //   ACPower_Temp = Udc_up*Idc_up;               //运行功率计算
+    ACPower_Temp = Idc_up*270;               //运行功率计算
 
 
     ACPower += ((ACPower_Temp - ACPower)>>3);
