@@ -48,20 +48,6 @@ void InitGPIO(void)
      GpioMuxRegs.GPADIR.bit.GPIOA4 = 1;    //配置PWM5引脚为输出引脚
      GpioMuxRegs.GPADIR.bit.GPIOA5 = 1;    //配置PWM6引脚为输出引脚
 //// PWM输出芯片引脚初始化
-//     GpioMuxRegs.GPBMUX.bit.CAP4Q1_GPIOB8 = 0; //配置GPIOB8为普通IO口  IO_EN
-//     GpioMuxRegs.GPBDIR.bit.GPIOB8 = 1;        //配置GPIOB8引脚为输出引脚
-//
-//     GpioMuxRegs.GPAMUX.bit.TDIRA_GPIOA11 = 0; //配置GPIOA11为普通IO口  V28_S
-//     GpioMuxRegs.GPADIR.bit.GPIOA11 = 1;       //配置GPIOB8引脚为输出引脚
-
-//     GpioMuxRegs.GPAMUX.bit.C2TRIP_GPIOA14 = 0; //配置GPIOA11为普通IO口  V28_S
-//     GpioMuxRegs.GPADIR.bit.GPIOA14 = 1;       //配置GPIOB8引脚为输出引脚
-//
-//     GpioMuxRegs.GPAMUX.bit.C1TRIP_GPIOA13 = 0; //配置GPIOA11为普通IO口  V28_S
-//     GpioMuxRegs.GPADIR.bit.GPIOA13 = 1;       //配置GPIOB8引脚为输出引脚
-//
-//     GpioMuxRegs.GPEMUX.bit.XINT2_ADCSOC_GPIOE1 = 0;        //硬线控制信号
-//     GpioMuxRegs.GPEDIR.bit.GPIOE1 = 0;
 
     // PWM输出芯片引脚初始化
     GpioMuxRegs.GPAMUX.bit.TCLKINA_GPIOA12 = 0; //配置GPIOB8为普通IO口  IO_EN
@@ -70,13 +56,16 @@ void InitGPIO(void)
     GpioMuxRegs.GPAMUX.bit.TDIRA_GPIOA11 = 0; //配置GPIOB8为普通IO口  IO_EN
     GpioMuxRegs.GPADIR.bit.GPIOA11 = 1;        //配置GPIOB8引脚为输出引脚
 
-    GpioMuxRegs.GPBMUX.bit.PWM7_GPIOB0 = 0; //配置GPIOB8为普通IO口  IO_EN
-    GpioMuxRegs.GPBDIR.bit.GPIOB0 = 1;        //配置GPIOB8引脚为输出引脚
+    GpioMuxRegs.GPBMUX.bit.PWM8_GPIOB1 = 0; //配置GPIOB8为普通IO口  IO_EN
+    GpioMuxRegs.GPBDIR.bit.GPIOB1 = 1;        //配置GPIOB8引脚为输出引脚
 
 
 
-         GpioMuxRegs.GPEMUX.bit.XINT2_ADCSOC_GPIOE1 = 0; //配置GPIOA11为普通IO口  V28_S
-         GpioMuxRegs.GPEDIR.bit.GPIOE1 = 0;       //配置GPIOB8引脚为输出引脚
+     GpioMuxRegs.GPEMUX.bit.XINT2_ADCSOC_GPIOE1 = 0; //配置GPIOA11为普通IO口  V28_S
+     GpioMuxRegs.GPEDIR.bit.GPIOE1 = 0;       //配置GPIOB8引脚为输出引脚
+
+//     GpioMuxRegs.GPEMUX.bit.XNMI_XINT13_GPIOE2 = 0;
+//     GpioMuxRegs.GPEDIR.bit.GPIOE2 = 1;
 
 
     /* 驱动模块电源控制信号 */
@@ -90,16 +79,18 @@ void InitGPIO(void)
 //    GpioMuxRegs.GPADIR.bit.GPIOA9 = 0;
 
      //   SCI引脚初始化
-//     GpioMuxRegs.GPFMUX.bit.SCITXDA_GPIOF4 = 1;    //配置F4引脚为SCIA发送引脚
-//     GpioMuxRegs.GPFMUX.bit.SCIRXDA_GPIOF5 = 1;    //配置F5引脚为SCIA接收引脚
-     GpioMuxRegs.GPGMUX.bit.SCITXDB_GPIOG4 = 1;    //配置G4引脚为SCIB发送引脚
-     GpioMuxRegs.GPGMUX.bit.SCIRXDB_GPIOG5 = 1;    //配置G5引脚为SCIB接收引脚
+     GpioMuxRegs.GPFMUX.bit.SCITXDA_GPIOF4 = 1;    //配置F4引脚为SCIA发送引脚
+     GpioMuxRegs.GPFMUX.bit.SCIRXDA_GPIOF5 = 1;    //配置F5引脚为SCIA接收引脚
+//     GpioMuxRegs.GPGMUX.bit.SCITXDB_GPIOG4 = 1;    //配置G4引脚为SCIB发送引脚
+//     GpioMuxRegs.GPGMUX.bit.SCIRXDB_GPIOG5 = 1;    //配置G5引脚为SCIB接收引脚
 
 //   SPI引脚初始化
     GpioMuxRegs.GPFMUX.bit.SPISIMOA_GPIOF0 = 1;    //配置F0引脚为SPI发送引脚
     GpioMuxRegs.GPFMUX.bit.SPISOMIA_GPIOF1 = 1;    //配置F1引脚为SPI接收引脚
     GpioMuxRegs.GPFMUX.bit.SPICLKA_GPIOF2 = 1;    //配置F2引脚为SPI时钟引脚
     GpioMuxRegs.GPFDIR.bit.GPIOF3 = 1;              //F3配置为输出口
+
+    GpioMuxRegs.GPEQUAL.bit.QUALPRD = 0x10; ////设置时间：8*16*2*6.67*5=8.537us 8.537+2=10.537us
      EDIS;
 
 }

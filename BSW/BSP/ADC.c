@@ -19,7 +19,7 @@
 //***************************************************************************
 #include <ADC.h>     // ADC头文件
 #include "GlobalVarible.h"
-
+#pragma CODE_SECTION(GetADC_IsSampVal, "ramfuncs");
 /***********************************************************************
 * 函 数 名: InitADC3()
 *
@@ -43,7 +43,7 @@ boolean InitADC3(void)
     AdcRegs.ADCTRL1.bit.SUSMOD = 0x3;            // 仿真挂起模式3：仿真挂起时，排序器和其他逻辑立即停止
     AdcRegs.ADCTRL1.bit.CPS = 0;                 // 设置预分频系数为1
     AdcRegs.ADCTRL3.bit.ADCCLKPS = 3;            // 设置ADC时钟为12.5MHz，ADCLK=HSPCLK/(2*ADCLKPS*(CPS+1))
-    AdcRegs.ADCTRL1.bit.ACQ_PS = 15;             // 采样窗 设置为4个ADCLK，ACQ_PS+1个 ADCLK 周期数
+    AdcRegs.ADCTRL1.bit.ACQ_PS = 8;             // 采样窗 设置为4个ADCLK，ACQ_PS+1个 ADCLK 周期数
     AdcRegs.ADCTRL1.bit.CONT_RUN = 0;            // 设置为非连续运行模式，需手动清除信号
     AdcRegs.ADCTRL1.bit.SEQ_CASC = 1;            // 设置为级联排序器模式
     AdcRegs.ADCTRL3.bit.SMODE_SEL = 0;           // 设置为顺序采样模式
@@ -98,35 +98,15 @@ boolean InitADC3(void)
 ***********************************************************************/
 void GetADC_IsSampVal(ADCSAMPLE_STRUCT *p)
 {
-//    p->IaRead = (AdcRegs.ADCRESULT1 >> 4);     // IA 转换结果放在低12位 zhangxf测试使用
-//    p->IcRead = (AdcRegs.ADCRESULT2 >> 4);     // Ic 转换结果放在低12位
-//
-//    p->ImRead=        (AdcRegs.ADCRESULT0 >> 4);
-//    p->ADC_PTSHRead=  (AdcRegs.ADCRESULT3 >> 4);
-//    p->ADC_M_PTSHRead=(AdcRegs.ADCRESULT4 >> 4);
-//    p->ADC_12VFRead=  (AdcRegs.ADCRESULT5 >> 4);
-//    p->ADC_12VRead=   (AdcRegs.ADCRESULT6 >> 4);
-//    p->ADC_270vRead=  (AdcRegs.ADCRESULT8 >> 4);
-//    p->ADIN_U28Read=  (AdcRegs.ADCRESULT9 >> 4);
-//    p->ADC_5VRead=    (AdcRegs.ADCRESULT10 >> 4);
-//    p->ADC_33VRead=   (AdcRegs.ADCRESULT11 >> 4);
-//    p->ADC_18VRead=   (AdcRegs.ADCRESULT12 >> 4);
-//    p->ADC_2VRead=    (AdcRegs.ADCRESULT14 >> 4);
-//    p->ADC_1VRead=    (AdcRegs.ADCRESULT15 >> 4);
-//
-    p->IaRead =          (AdcRegs.ADCRESULT9 >> 4);     // IA 转换结果放在低12位 zhangxf测试使用
-    p->IcRead =          (AdcRegs.ADCRESULT11 >> 4);     // Ic 转换结果放在低12位
-    p->ImRead =          (AdcRegs.ADCRESULT8 >> 4);
-    p->ADC_270vRead =    (AdcRegs.ADCRESULT2 >> 4);
-    p->ADC_PTSHRead =    (AdcRegs.ADCRESULT13 >> 4);
-    p->ADC_M_PTSHRead =  (AdcRegs.ADCRESULT14 >> 4);
-//    p->ADC_Distance =    (AdcRegs.ADCRESULT6 >> 4);
-//    p->ADC_Pressure =    (AdcRegs.ADCRESULT7 >> 4);
+    p->IaRead =          (AdcRegs.ADCRESULT9  >> 4);     // IA
+    p->IcRead =          (AdcRegs.ADCRESULT13 >> 4);     // IC
+    p->ImRead =          (AdcRegs.ADCRESULT8  >> 4);
+    p->ADC_270vRead =    (AdcRegs.ADCRESULT10 >> 4);
+    p->ADC_PTSHRead =    (AdcRegs.ADCRESULT11 >> 4);
+    p->ADC_33VRead =     (AdcRegs.ADCRESULT4  >> 4);
+    p->ADC_5VRead =      (AdcRegs.ADCRESULT1  >> 4);
+    p->ADC_18VRead =     (AdcRegs.ADCRESULT14 >> 4);
 
-//    p->ADIN_U28Read =    (AdcRegs.ADCRESULT3 >> 4);
-    p->ADC_33VRead =     (AdcRegs.ADCRESULT4 >> 4);
-    p->ADC_5VRead =      (AdcRegs.ADCRESULT3 >> 4);
-    p->ADC_18VRead =     (AdcRegs.ADCRESULT0 >> 4);
     p->ADC_2VRead = (AdcRegs.ADCRESULT12 >> 4);
     p->ADC_1VRead = (AdcRegs.ADCRESULT15 >> 4);
 

@@ -82,7 +82,7 @@ const DriverPara c_DriverPara1 =
     0,           // OEM_DriverTempSnrType: 驱动器温度传感器选型
     0,           // OEM_MotorTempSnrType: 电机温度传感器选型
 
-    14706,       // OEM_CarrWareFreq: 驱动器默认载波频率10kHz
+    20000,       // OEM_CarrWareFreq: 驱动器默认载波频率10kHz
 
     341,         // OEM_PwmDeadTime: 死区时间3.41us
 
@@ -113,7 +113,7 @@ const DriverPara c_DriverPara2 =
     0,           // OEM_DriverTempSnrType: 驱动器温度传感器选型
     0,           // OEM_MotorTempSnrType: 电机温度传感器选型
 
-    14706,       // OEM_CarrWareFreq: 驱动器默认载波频率10kHz
+    20000,       // OEM_CarrWareFreq: 驱动器默认载波频率10kHz
 
     341,         // OEM_PwmDeadTime: 死区时间3.41us
 

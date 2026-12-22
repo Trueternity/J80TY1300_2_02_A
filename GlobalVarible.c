@@ -23,6 +23,8 @@ sint16 g_SpeedSlope_close = 0;  //转速变化斜率 每秒变化 rpm/s
 
 uint16 g_LEDTimerFlag = 0; //LED状态指示灯变量
 
+int16 Udc_a = 8784;
+
 // 测试参数 待确定 可以放在debug中
 sint16 g_We = 0;    //Q14
 sint16 fc_test = 0;
@@ -91,7 +93,7 @@ sint16 ic_up = 0;
 
 sint16 idc0 = 0;
 sint16 Idc_up = 0;
-sint16 temp_control_up = 0;
+int16 temp_control_up = 0;
 sint16 temp_motor_up = 0;
 uint16 erRcv_A = 0;             //A串口故障计数
 uint16 erRcv_B = 0;             //B串口故障计数
@@ -107,12 +109,39 @@ uint16 command_B = 0;
 uint16 V28_ST = 0;
 uint16 Read_eprom_flag = 0;
 uint16 Write_eprom_flag = 0;
+uint16 WORK_MODE = 0;
+
+uint16 EEW_En1 = 0;
+uint16 FH_BC = 0;
+uint16 KW_BC = 0;
+uint16 DW_BC = 0;
+
+uint16 K_FH = 0;
+uint16 K_BC = 0;
+
+
+sint16 READ_FH_BC = 0;
+sint16 READ_TEMP_BC = 0;
+sint16 READ_MOTOR_BC = 0;
+sint16 READ_KFH = 0;
+sint16 READ_VOLT_BC = 0;
+
+uint16 READ_EEPROM_DATA[6] = {0,0,0,0,0,0};
 
 uint16 Adc_c = 0;
+
 //uint16 Oms1ms_int_flag = 0;
 _iq Adc_k = 0;
 
+uint16 FAULT_BC_FLAG = 0;
 uint16 IF_CURRENT = 0;
+uint16 EEPromReadEn = 0;
+uint16 EEreadfinish= 0;
+uint16 StoreFault[5] = {0,0,0,0,0};
+
+uint16 EEreadfinishCnt = 0;
+uint16 RS422_ENABLE_FLAG = 0;
+uint16 RS422_ENABLE_CNT = 0;
 /***********************************************************
 *                 结构体定义                                                         *
 ***********************************************************/

@@ -50,7 +50,7 @@
 #define RECORDLENTH  (160)
 
 //控制相关设置
-#define CURRLOOPCNT   (14)   // 电流环运行次数(次)（运行完后执行速度环）
+#define CURRLOOPCNT   (20)   // 电流环运行次数(次)（运行完后执行速度环）
 #define LEVEL         3      // 运行模式
                              // 0   VF
                              // 1   IF
@@ -87,6 +87,7 @@ extern sint16 Angle_Step;    // VF中每次角度变化量
 extern sint16 g_SpeedSlope_open;  //转速变化斜率 每秒变化 rpm/s
 extern sint16 g_SpeedSlope_close;  //转速变化斜率 每秒变化 rpm/s
 extern uint16 g_LEDTimerFlag; //LED状态指示灯变量
+extern int16 Udc_a;
 
 // 建议在debug中使用
 extern sint16 fc_test;
@@ -123,7 +124,30 @@ extern uint16 Motor_Number_B;         //电机编号
 extern uint16 command;
 extern uint16 command_A;
 extern uint16 command_B;
+extern uint16 EEPromReadEn;
+extern uint16 EEreadfinish;
+extern uint16 StoreFault[5];
+extern uint16 EEreadfinishCnt;
+extern uint16 RS422_ENABLE_FLAG;
+extern uint16 RS422_ENABLE_CNT;
+extern uint16 WORK_MODE;
 
+extern uint16 EEW_En1;
+extern uint16 FH_BC;
+extern uint16 KW_BC;
+extern uint16 DW_BC;
+
+extern uint16 K_FH;
+extern uint16 K_BC;
+
+extern sint16 READ_FH_BC;
+extern sint16 READ_TEMP_BC;
+extern sint16 READ_MOTOR_BC;
+
+extern sint16 READ_KFH;
+extern sint16 READ_VOLT_BC;
+
+extern uint16 FAULT_BC_FLAG;
 extern uint16 Flash_Flag;
 extern uint16 Model;                  //模式指令；
 extern uint16 Model_A;                //模式指令；
@@ -366,7 +390,7 @@ extern sint16 ic_up;
 
 extern sint16 idc0;
 extern sint16 Idc_up;
-extern sint16 temp_control_up;
+extern int16 temp_control_up;
 extern sint16 temp_motor_up;
 extern uint16 errors1;
 extern uint16 errors2;
@@ -375,5 +399,8 @@ extern uint16 run_JE_flag;
 extern uint16 run_stop_flag;
 extern _iq Adc_k;
 extern uint16 Adc_c;
+
+extern uint16 READ_EEPROM_DATA[6];
+
 //extern uint16 Oms1ms_int_flag;
 #endif /* GLOBALVARIBLE_H_ */

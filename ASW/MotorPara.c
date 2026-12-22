@@ -34,14 +34,14 @@ const MotorPara c_MotorParam1 =
     18000,                     // MT_RateSpd: 电机额定转速12000rpm
     19000,                     // MT_MaxSpd: 电机最大转速15000rpm
 
-    2,                         // MT_PolePairs: 电机极对数2对
+    4,                         // MT_PolePairs: 电机极对数2对
     1,                         // RV_PolePairs:旋转变压器极对数1对
 
     1,                         // MT_ResistRadixPoint: 电阻精度小数点后1位(0 1 2 3:  默认=1)
-    1014,                       // MT_StatResist: 电机电阻 458mΩ(默认0.1mΩ)
+    5120,                       // MT_StatResist: 电机电阻 458mΩ(默认0.1mΩ) 1014
     1,                         // MT_InductRadixPoint: 电感精度小数点后1位(0 1 2 3:  默认=1)
-    3450,                      // MT_StatInductD： 电机直轴电感1.18mHuH(默认0.1uH)
-    3450,                      // MT_StatInductQ： 电机交轴电感uH(默认0.1uH)
+    6280,                      // MT_StatInductD： 电机直轴电感1.18mHuH(默认0.1uH)  3450
+    6280,                      // MT_StatInductQ： 电机交轴电感uH(默认0.1uH)  3450
     0,                         // MT_Inertia: 电机转动惯量
     18,                         // MT_Posif: 电机转子磁链: 0.0529Wb (默认 1mWb) (乘0.6为32)
 

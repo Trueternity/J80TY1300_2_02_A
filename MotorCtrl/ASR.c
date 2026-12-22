@@ -23,7 +23,8 @@
 #include "GPIO.h"
 #include "ASR.h"
 
-
+#pragma CODE_SECTION(StartASR, "ramfuncs");
+#pragma CODE_SECTION(CalcASR_PI, "ramfuncs");
 // 在DriverPara.c中定义
 extern sint16 g_AsrKp_Sensor;  //有感kp，特别注意Kp为IQ13  范围-4 t0 +4
 extern sint16 g_AsrKi_Sensor;  //有感ki，特别注意Ki为IQ13  范围-4 to +4

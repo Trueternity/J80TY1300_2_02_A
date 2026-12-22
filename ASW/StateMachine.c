@@ -90,45 +90,41 @@ void Init(void)
 
     StateTest.InitDown = FALSE;
 
-    ACPowerLim = 21600;
+    ACPowerLim = 7733; //8000-6A  22600-16.95  7600-5.7A  7200-5.4A 7467-5.6A 7670-5.75A  7733-5.8A
     if(motor_flag==0)
     {
             motor_flag = 1;
             InitMotorParam(1);     // 使用电机1，2kW电
             InitDriverParam(1);    //
-            IF_CURRENT = 12;  //8
+            IF_CURRENT = 10;  //12
 
-  //          IabcProLim = 200;//2Kw电机相电流峰值为16A，按照1.5倍保护，设置为25A
-            IabcProLim = 250;//2Kw电机相电流峰值为16A，按照1.5倍保护，设置为25A
+            IabcProLim = 125;//相电流保护值-25A
 
-            g_AsrOutMax = 4915;//2Kw电机相电流峰值为30A，按照1.2倍过载设置峰值限制为30A
+            g_AsrOutMax = 3276;//2Kw电机相电流峰值为30A，按照1.2倍过载设置峰值限制为30A-4915  20A-3276
             g_AsrOutMin = -g_AsrOutMax;//IQ13
 
-            Is_Lim = 4587 + 328;///有效值保护Is=30A+2A
+            Is_Lim = 3058;///有效值保护Is=30A-4587  20A-3058
 
-            g_AcrKp = 13;//电机 13
-            g_AcrKi = 2103;//电机 2103
+            g_AcrKp = 18;//4200-13  LMJ修改13->18
+            g_AcrKi = 8499;//4200-2103 LMJ修改2103->8499
 
-//            g_AcrKp = 25;//电机
-//            g_AcrKi = 12801;//电机
+            g_SMO_F = 7737;//4200-7951  LMJ修改7951->7737
+            g_SMO_G = 886;//4200-2374  LMJ修改2374->886
 
-            g_SMO_F = 7951;//电机 7951
-            g_SMO_G = 2374;//电机 4748
+            g_SMO_Ksw = 14745;//4200-14745
 
-            g_SMO_Ksw = 14745;//0.5 0.8 8800 13107
-
-            g_PllKp = 10053;
-            g_PllKi = 100;
+            g_PllKp = 10053;//4200-10053
+            g_PllKi = 100;//4200-100
 
             g_WDKp = 18 ;           //Q4格式
             g_WDKi = 650 ;          //Q17格式
 
-            g_AsrKp_Sensorless = 15;        //IQ19 原28 20211213改为15    12  20240407刘伟增加注释  将转速环PI从InitDriverParam函数移动至Init函数
+            g_AsrKp_Sensorless = 15;        //IQ19 原28 20211213改为15
             g_AsrKi_Sensorless = 30;        //IQ19 原52 20211213改为30
 
             g_SpeedSlope_close = 4500;
 
-            g_AngleDiff = -4000;
+            g_AngleDiff = -4000; //-4000
 
     }
 

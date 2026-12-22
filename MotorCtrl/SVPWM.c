@@ -22,6 +22,7 @@
 
 #define PERIODTIME        (100.0f)
 #define NARROWPLUSTIME    (3.0f)
+#pragma CODE_SECTION(CalcSVPWM, "ramfuncs");
 
 #if 0
 typedef struct SvpwmStr_DEF {

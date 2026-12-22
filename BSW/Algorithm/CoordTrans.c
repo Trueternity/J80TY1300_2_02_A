@@ -29,7 +29,9 @@
 
 #include <CoordTrans.h>
 #include "Math_func.h"
-
+#pragma CODE_SECTION(Calc_Clark, "ramfuncs");
+#pragma CODE_SECTION(Calc_Park, "ramfuncs");
+#pragma CODE_SECTION(Calc_IPark, "ramfuncs");
 /***********************************************************************
 * 函 数 名   : Calc_Clark()
 * 功能描述 : Clark坐标变换计算

@@ -29,7 +29,10 @@
 //调试变量
 sint32 Watch32;
 sint16 Watch16;
-
+#pragma CODE_SECTION(RCFilter, "ramfuncs");
+#pragma CODE_SECTION(Cos, "ramfuncs");
+#pragma CODE_SECTION(Sin, "ramfuncs");
+#pragma CODE_SECTION(Norm, "ramfuncs");
 //查表测试数组
 //sint16 x_test[8] = {IQ24(0.4), IQ24(0.5), IQ24(0.6), IQ24(0.7),
 //                IQ24(0.8), IQ24(0.9), IQ24(1.0), IQ24(1.1)};

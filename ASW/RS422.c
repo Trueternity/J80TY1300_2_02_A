@@ -116,8 +116,17 @@ void SendHost_Data(Tx_Data *Data)
         SendArray[4] = 0x01;        //状态切换字
 
         SendArray[5] = Motor_Number;                        //设备识别反馈；
-        SendArray[6] = errors1;                             //故障字1
-        SendArray[7] = errors2;                             //故障字2
+
+        if(EEreadfinish==0)
+        {
+          SendArray[6] = errors1;                             //故障字1
+          SendArray[7] = errors2;                             //故障字2
+        }
+        else
+        {
+          SendArray[6] = StoreFault[0];                             //故障字1
+          SendArray[7] = StoreFault[1];                             //故障字2
+        }
         errors1 &= 0xFFFD;     //清周期BIT故障
         errors1 &= 0xFFBF;       //清严重故障位
 
@@ -133,34 +142,26 @@ void SendHost_Data(Tx_Data *Data)
 
         SendArray[12] = ((PLL.PllESpeed_M)>>8) & 0x00FF;        //转速
         SendArray[13] = (PLL.PllESpeed_M) & 0x00FF;
-     //   SendArray[12] = (( AdcSampVal.ADC_270vRead)>>8) & 0x00FF;        //转速
-     //   SendArray[13] = ( AdcSampVal.ADC_270vRead) & 0x00FF;
 
-        SendArray[14] = 0;
+        SendArray[14] = GpioDataRegs.GPBDAT.bit.GPIOB1;
         SendArray[15] = UDC_Temp>>1;                              //母线电压
 
         SendArray[16] = (temp_control_up & 0xFF00)>>8;             //控制器温度
         SendArray[17] = temp_control_up& 0x00FF;
 
-        SendArray[18] = (temp_motor_up & 0xFF00)>>8;               //电机温度
-        SendArray[19] = (temp_motor_up) & 0x00FF;
-
-//        SendArray[16] = (AdcSampVal.ADC_33VRead & 0xFF00)>>8;             //控制器温度
-//        SendArray[17] = AdcSampVal.ADC_33VRead & 0x00FF;
-
-//        SendArray[18] = (udc0 & 0xFF00)>>8;               //电机温度
-//        SendArray[19] = (udc0) & 0x00FF;
+        SendArray[18] = (AdcSampVal.IaMeasOffset & 0xFF00)>>8;               //电机温度
+        SendArray[19] = (AdcSampVal.IaMeasOffset) & 0x00FF;
 
 
-        SendArray[20] = 0;
-        SendArray[21] = 0;
+        SendArray[20] = (AdcSampVal.IcMeasOffset & 0xFF00)>>8;               //电机温度
+        SendArray[21] = (AdcSampVal.IcMeasOffset) & 0x00FF;
 
         SendArray[22] = 0x41;
-        SendArray[23] = 0x01;
+        SendArray[23] = 0x02;
 
-        SendArray[24] = 25;
-        SendArray[25] = 6;
-        SendArray[26] = 18;
+        SendArray[24] = 26;
+        SendArray[25] = 10;
+        SendArray[26] = 22;
 
         for(i=0;i<27;i++)
         {
@@ -369,6 +370,8 @@ void ReceiveHostA(sint16 DataA)
       static uint16 i = 0;                //全局变量
       static uint16 SciState = 0;
       static uint16 ReceiveArrayA[35] = {0};
+      static uint16 EEW_Cnt1 = 0;
+      static uint16 ErrRead_cnt_422 = 0;
       uint16 j = 0;
       uint16 CRCData0 = 0;
       uint16 CRCData = 0;
@@ -425,8 +428,8 @@ void ReceiveHostA(sint16 DataA)
               CRCData0 =~CRCData0;
               CRCData0 += 1;
               CRCData = CRCData0&0xFF;
-              if(((ReceiveArrayA[3]==0x01)||(ReceiveArrayA[3]==0x02))&&
-                ((ReceiveArrayA[4]==0x01)||(ReceiveArrayA[4]==0x02)||(ReceiveArrayA[4]==0x03))&&
+              if(((ReceiveArrayA[3]==0x01)||(ReceiveArrayA[3]==0x02)||(ReceiveArrayA[3]==0x2B))&&
+                ((ReceiveArrayA[4]==0x01)||(ReceiveArrayA[4]==0x02)||(ReceiveArrayA[4]==0x03)||(ReceiveArrayA[4]==0x1A))&&
               ((ReceiveArrayA[5]== 0x01)||(ReceiveArrayA[5]== 0x02)||(ReceiveArrayA[5]== 0x03)||(ReceiveArrayA[5]== 0x04)||(ReceiveArrayA[5]== 0x05)||
               (ReceiveArrayA[5]== 0x06)||(ReceiveArrayA[5]== 0x07)||(ReceiveArrayA[5]== 0x08))&&
               ((ReceiveArrayA[8]==0x00)||(ReceiveArrayA[8]==0x03)||(ReceiveArrayA[8]==0x05)||(ReceiveArrayA[8]==0x06)))
@@ -459,14 +462,73 @@ void ReceiveHostA(sint16 DataA)
                   FrameLastA = ReceiveArrayA[4];
                   RS422_FLAG = 1;
                   erRcv_A = 0;
-                  errors1 &= 0xFFFB;
+                  errors1 &= 0xFF7F;
                   Model_A = ReceiveArrayA[4];
-//                  Motor_Number_A = ReceiveArrayA[5];
                   command_A = ReceiveArrayA[8];        //命令字；
+                  WORK_MODE = ReceiveArrayA[9];        //命令字；
+
+                  if(RS422_ENABLE_CNT < 5)
+                  {
+                    RS422_ENABLE_CNT++;
+                  }
+                  else
+                  {
+                    RS422_ENABLE_CNT = 5;
+                    RS422_ENABLE_FLAG = 1;
+                  }
+
                   if(Model_A == 0x03)
                   {
                       Flash_Flag = 1;
                   }
+                  /*****************************读取故障*****************************/
+                      if (WORK_MODE == 0x06)
+                      {
+                          if (ErrRead_cnt_422 >= 20)
+                          {
+                              ErrRead_cnt_422 = 0;
+                              EEPromReadEn = 1;
+                          }
+                          else
+                          {
+                              ErrRead_cnt_422++;
+                          }
+
+                      }
+                      else
+                      {
+                          ErrRead_cnt_422 = 0;
+                      }
+                  /*****************************读取故障*****************************/
+
+                      //写温度补偿值
+                      if ((ReceiveArrayA[3] == 0x2B) && (ReceiveArrayA[4] == 0x1A))
+                      {
+                          if (EEW_En1 == 0)
+                          {
+                              if (EEW_Cnt1 < 20)
+                              {
+                                  EEW_Cnt1++;
+                              }
+                              else
+                              {
+                                  EEW_Cnt1 = 0;
+                                  FH_BC = (ReceiveArrayA[2] & 0x00FF);                  ////符号
+                                  KW_BC = (ReceiveArrayA[6] & 0x00FF);                  ////控制器温度补偿
+                                  DW_BC = (ReceiveArrayA[7] & 0x00FF);                  ////电机温度补偿
+                                  K_FH =  (ReceiveArrayA[9] & 0x00FF);                  ////电压K符号
+                                  K_BC =  (ReceiveArrayA[10] & 0x00FF);                  ////电压K补偿
+                                  EEW_En1 = 1;
+                              }
+                          }
+                          command_A = 0;
+                      }
+                      else
+                      {
+                          EEW_Cnt1 = 0;
+                      }
+                      //写温度补偿值
+
 #if DEBUG_EN
 //******************************调试模式与正常模式切换协议************************************//
                   if((ReceiveArrayA[9]==0x1A) && (ReceiveArrayA[10] == 0x2B) && (ReceiveArrayA[11] == 0x3C))
@@ -501,6 +563,7 @@ void ReceiveHostA(sint16 DataA)
                   SciState = 0;
               }
           }
+          else{}
 #if DEBUG_EN
       }
       else
@@ -757,17 +820,37 @@ void ReceiveHostB(sint16 DataB)
 
         if((DataB == CRCData)&&(FrameError2 == 0))         //校验成功
         {
-            FrameLastB = ReceiveArray[4];
-            RS422_FLAG = 1;
-            erRcv_B = 0;
-            errors1 &= 0xFF7F;
-            Model_B = ReceiveArray[4];
-//            Motor_Number_B = ReceiveArray[5];
-            command_B = ReceiveArray[8];        //命令字；
-            if(Model_B == 0x03)
-            {
-                Flash_Flag = 1;
-            }
+//            FrameLastB = ReceiveArray[4];
+//            RS422_FLAG = 1;
+//            erRcv_B = 0;
+//            errors1 &= 0xFF7F;
+//            Model_B = ReceiveArray[4];
+//            RS422_ENABLE_FLAG = 1;
+//            command_B = ReceiveArray[8];        //命令字；
+//            if(Model_B == 0x03)
+//            {
+//                Flash_Flag = 1;
+//            }
+            /*****************************读取故障*****************************/
+//            if ((ReceiveArray[3] == 0x4D) && (ReceiveArray[4] == 0x3C)
+//                    && (ReceiveArray[8] == 0x00))
+//            {
+//                if (ErrRead_cnt_422 >= 20)
+//                {
+//                    ErrRead_cnt_422 = 0;
+//                    EEPromReadEn = 1;
+//                }
+//                else
+//                {
+//                    ErrRead_cnt_422++;
+//                }
+//
+//            }
+//            else
+//            {
+//                ErrRead_cnt_422 = 0;
+//            }
+            /*****************************读取故障*****************************/
             i = 0;
             SciState = 0;
         }
@@ -843,8 +926,8 @@ void RS422Work(void)
     else
     {
 #endif
-//        TranSCIA_Array_FIFO(SendArray, 28);     //FIFO发送
-        TranSCIB_Array_FIFO(SendArray, 28);     //FIFO发送
+        TranSCIA_Array_FIFO(SendArray, 28);     //FIFO发送
+//        TranSCIB_Array_FIFO(SendArray, 28);     //FIFO发送
         ia_up = 0;                              //A相电流
         ib_up = 0;                              //B相电流
         ic_up = 0;                              //C相电流
